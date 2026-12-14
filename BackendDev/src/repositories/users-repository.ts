@@ -6,6 +6,9 @@ export type CreateIdentityData = {
   email?: string | null
   emailVerifiedAt?: Date | null
   passwordHash?: string | null
+  givenName?: string | null
+  familyName?: string | null
+  isPrivateEmail?: boolean
 }
 
 export type CreateUserData = {
@@ -23,6 +26,12 @@ export interface UsersRepository {
   findById(id: string): Promise<User | null>
 
   findByDisplayName(displayName: string): Promise<User | null>
+
+  /** active players whose display name starts with the prefix (any case), by name */
+  searchByDisplayName(
+    prefix: string,
+    options: { excludeId: string; limit: number },
+  ): Promise<User[]>
 
   create(data: CreateUserData): Promise<UserWithIdentities>
 

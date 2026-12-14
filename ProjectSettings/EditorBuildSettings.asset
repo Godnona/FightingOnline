@@ -5,15 +5,18 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
+  - enabled: 0
+    path: Assets/Photon/QuantumMenu/QuantumSampleMenu.unity
+    guid: f23d3edd333e1dc449a4688e04123759
+  - enabled: 0
+    path: Assets/QuantumUser/Scenes/QuantumGameScene.unity
+    guid: c424ab5f4f1ecd941acb7731bbbc2a02
+  - enabled: 0
+    path: Assets/Photon/QuantumAsteroids/Scenes/AsteroidsGameplay.unity
+    guid: 3136b9496174b5049b474ae4480bee65
   - enabled: 1
     path: Assets/Scenes/LoginPage.unity
     guid: 73cda0acd722aab4bb1a94b9cb94fb39
-  - enabled: 1
-    path: Assets/Photon/QuantumMenu/QuantumSampleMenu.unity
-    guid: f23d3edd333e1dc449a4688e04123759
-  - enabled: 1
-    path: Assets/QuantumUser/Scenes/QuantumGameScene.unity
-    guid: c424ab5f4f1ecd941acb7731bbbc2a02
   - enabled: 1
     path: Assets/Scenes/MainMenuScene.unity
     guid: 51efd43b741b1714da9a44d5827c0518
@@ -30,8 +33,11 @@ EditorBuildSettings:
     path: Assets/Scenes/Ripptopia.unity
     guid: d19216a444b4e4f4d827ddb39b06a619
   - enabled: 1
-    path: Assets/Photon/QuantumAsteroids/Scenes/AsteroidsGameplay.unity
-    guid: 3136b9496174b5049b474ae4480bee65
+    path: Assets/Scenes/RoomOnline.unity
+    guid: bd59ec47ee2c4e848a07eac318086be2
+  - enabled: 1
+    path: Assets/Scenes/LoadingOnline.unity
+    guid: 1587fbd470b52a74ca048aed15fc4ea8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

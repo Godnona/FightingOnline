@@ -4,6 +4,7 @@ public class SerumSlot : MonoBehaviour
 {
     public UIHoverSelect.SerumType currentSerum;
     public bool isFilled = false;
+    public string CurrentSerumId { get { return UIHoverSelect.ToBackendId(currentSerum); } }
 
     [Header("UI References")]
     public GameObject emptyObject;      // Icon dấu cộng (+)

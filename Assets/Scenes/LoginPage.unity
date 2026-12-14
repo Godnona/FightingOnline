@@ -956,85 +956,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 226623438}
   m_CullTransparentMesh: 1
---- !u!1 &234322940
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 234322941}
-  - component: {fileID: 234322943}
-  - component: {fileID: 234322942}
-  m_Layer: 5
-  m_Name: Panel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &234322941
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 234322940}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 421179468}
-  - {fileID: 1800071116}
-  - {fileID: 682342368}
-  - {fileID: 950909558}
-  m_Father: {fileID: 2038904496}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.157818, y: 0.13345349}
-  m_AnchorMax: {x: 0.84445405, y: 0.6906396}
-  m_AnchoredPosition: {x: -1.5, y: 3.9179993}
-  m_SizeDelta: {x: 0.11050415, y: -0.585907}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &234322942
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 234322940}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &234322943
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 234322940}
-  m_CullTransparentMesh: 1
 --- !u!1 &267326247
 GameObject:
   m_ObjectHideFlags: 0
@@ -1565,7 +1486,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Login Google
+  m_text: 'Google
 
 '
   m_isRightToLeft: 0
@@ -2074,6 +1995,7 @@ MonoBehaviour:
   - {fileID: 477620689}
   mainMenuSceneName: MainMenuScene
   loginAfterRegister: 1
+  restoreSavedSession: 1
 --- !u!4 &413098549
 Transform:
   m_ObjectHideFlags: 0
@@ -2114,7 +2036,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 421179467}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2128,12 +2050,12 @@ RectTransform:
   - {fileID: 1520977333}
   - {fileID: 899660295}
   - {fileID: 559711242}
-  m_Father: {fileID: 234322941}
+  m_Father: {fileID: 2038904496}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 27, y: -38}
+  m_SizeDelta: {x: -268.566, y: -306.7477}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &421179469
 MonoBehaviour:
@@ -2218,7 +2140,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ripp.ApiClient.ApiBootstrap
   settings: {fileID: 11400000, guid: e9bbc55e50de147498dc55e8b0e39f68, type: 2}
+  invitePopupPrefab: {fileID: 436473388552346809, guid: 6eb4c5a49a286d04d900f440ca0dac2b, type: 3}
   persistAcrossScenes: 1
+  persistLoginSession: 1
 --- !u!1 &477620687
 GameObject:
   m_ObjectHideFlags: 0
@@ -2596,8 +2520,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 6.8032, y: -184.92924}
-  m_SizeDelta: {x: 587.7847, y: 67.8585}
+  m_AnchoredPosition: {x: 6.8032, y: -225}
+  m_SizeDelta: {x: 587.7847, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &559711243
 MonoBehaviour:
@@ -2646,15 +2570,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36.33
-  m_fontSizeBase: 36.33
+  m_fontSize: 18
+  m_fontSizeBase: 16
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 12
+  m_fontSizeMax: 18
   m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -3005,10 +2929,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 421179468}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 195}
-  m_SizeDelta: {x: 303.7437, y: 94.2739}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -47.136948}
+  m_SizeDelta: {x: 303.7437, y: 94.273895}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &596121572
 MonoBehaviour:
@@ -3365,7 +3289,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 682342367}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3376,12 +3300,12 @@ RectTransform:
   - {fileID: 1286719195}
   - {fileID: 400409701}
   - {fileID: 1790750534}
-  m_Father: {fileID: 234322941}
+  m_Father: {fileID: 2038904496}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -0.13336182, y: -62.20099}
+  m_SizeDelta: {x: -376.86633, y: -333.47122}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &682342369
 MonoBehaviour:
@@ -3644,8 +3568,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 9, y: -234.58}
-  m_SizeDelta: {x: 587.7847, y: 67.8585}
+  m_AnchoredPosition: {x: 9, y: -285}
+  m_SizeDelta: {x: 587.7847, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &730332868
 MonoBehaviour:
@@ -3694,15 +3618,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36.33
-  m_fontSizeBase: 36.33
+  m_fontSize: 16
+  m_fontSizeBase: 16
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 12
+  m_fontSizeMax: 18
   m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -5064,8 +4988,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 376, y: -51}
-  m_SizeDelta: {x: 300.7, y: 52.0003}
+  m_AnchoredPosition: {x: 114.60723, y: -103}
+  m_SizeDelta: {x: 203.2096, y: 52.0003}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &899660296
 MonoBehaviour:
@@ -5197,8 +5121,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 111.210556, y: -79.34526}
-  m_SizeDelta: {x: 210.01, y: 52.0003}
+  m_AnchoredPosition: {x: -0.0014267, y: -36}
+  m_SizeDelta: {x: 432.43, y: 52.0003}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &905526211
 MonoBehaviour:
@@ -5497,7 +5421,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 950909557}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -5510,12 +5434,12 @@ RectTransform:
   - {fileID: 226623439}
   - {fileID: 477620688}
   - {fileID: 807530461}
-  m_Father: {fileID: 234322941}
+  m_Father: {fileID: 2038904496}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -0.13336182, y: -62.20099}
+  m_SizeDelta: {x: -376.86633, y: -333.47122}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &950909559
 MonoBehaviour:
@@ -7495,7 +7419,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.44264, y: 317.04785}
+  m_AnchoredPosition: {x: 27, y: 437}
   m_SizeDelta: {x: 565.0073, y: 124.5311}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1504088673
@@ -7518,7 +7442,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: FightingOnline
+  m_text: Ripptopia
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8345e3398c79da14dba2af94e2507a7a, type: 2}
   m_sharedMaterial: {fileID: -3652050260212444572, guid: 8345e3398c79da14dba2af94e2507a7a, type: 2}
@@ -7527,8 +7451,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278197247
-  m_fontColor: {r: 1, g: 0.10731627, b: 0, a: 1}
+    rgba: 4294964736
+  m_fontColor: {r: 0, g: 0.9640646, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7634,8 +7558,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 376, y: -103}
-  m_SizeDelta: {x: 300.7, y: 52}
+  m_AnchoredPosition: {x: -114.481415, y: -103}
+  m_SizeDelta: {x: 203.4692, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1520977334
 MonoBehaviour:
@@ -7680,7 +7604,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1520977335}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1697846837}
+        m_TargetAssemblyTypeName: Ripp.UiLogin.GoogleLoginController, Assembly-CSharp
+        m_MethodName: LoginWithGoogle
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1520977335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8322,10 +8258,10 @@ RectTransform:
   - {fileID: 1629392936}
   m_Father: {fileID: 421179468}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -111.26, y: -53}
-  m_SizeDelta: {x: 209.93, y: 42.051}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 104.965, y: -21.025497}
+  m_SizeDelta: {x: 209.93, y: 42.050995}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1669322557
 MonoBehaviour:
@@ -8558,6 +8494,57 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1669353018}
   m_CullTransparentMesh: 1
+--- !u!1 &1697846836
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1697846838}
+  - component: {fileID: 1697846837}
+  m_Layer: 0
+  m_Name: GoogleLoginController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1697846837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697846836}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16cfd8a17a76489eb7d9b96fa4848274, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ripp.UiLogin.GoogleLoginController
+  loginButton: {fileID: 1520977334}
+  alertText: {fileID: 559711243}
+  webClientId: '64974867914-p8duka3k8c80bggo0r3vc3r1gn4ol0r7.apps.googleusercontent.com '
+  mainMenuSceneName: MainMenuScene
+  useMockTokenInEditor: 0
+  mockUserId: google-editor-user
+  mockEmail: google.editor@example.com
+--- !u!4 &1697846838
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697846836}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4.06083, y: 4.15361, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1708104127
 GameObject:
   m_ObjectHideFlags: 0
@@ -9707,7 +9694,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1800071115}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -9720,12 +9707,12 @@ RectTransform:
   - {fileID: 2001769137}
   - {fileID: 2116932659}
   - {fileID: 730332867}
-  m_Father: {fileID: 234322941}
+  m_Father: {fileID: 2038904496}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -0.13336182, y: -62.20099}
+  m_SizeDelta: {x: -376.86633, y: -333.47122}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1800071117
 MonoBehaviour:
@@ -10063,7 +10050,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Login Facebook
+  m_text: 'Facebook
 
 '
   m_isRightToLeft: 0
@@ -10805,7 +10792,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1504088672}
-  - {fileID: 234322941}
+  - {fileID: 421179468}
+  - {fileID: 1800071116}
+  - {fileID: 682342368}
+  - {fileID: 950909558}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -11138,10 +11128,10 @@ RectTransform:
   - {fileID: 1669353019}
   m_Father: {fileID: 421179468}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -111.26076, y: -105.57153}
-  m_SizeDelta: {x: 209.928, y: 42.4099}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -104.96399, y: -21.204956}
+  m_SizeDelta: {x: 209.92798, y: 42.409912}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2130708217
 MonoBehaviour:
@@ -11247,6 +11237,7 @@ SceneRoots:
   - {fileID: 458101434}
   - {fileID: 413098549}
   - {fileID: 407916690}
+  - {fileID: 1697846838}
   - {fileID: 693980513}
   - {fileID: 2038904496}
   - {fileID: 1348654801}

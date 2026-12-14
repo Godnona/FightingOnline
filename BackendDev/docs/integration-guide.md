@@ -1,6 +1,9 @@
 # Integration guide
 
-How the game client talks to the API. An OpenAPI file with request and response details is coming soon, starting with the auth routes.
+How the game client talks to the API. This guide explains the flows. Every request and response, with examples and the error codes of each route, is in the API reference:
+
+- **Swagger page:** `/docs` on the staging server (username and password sent separately). "Try it out" sends real requests.
+- **OpenAPI file:** [`openapi.json`](openapi.json) next to this guide. It opens in Postman (Import) or in the Swagger Editor without a server.
 
 ## Basics
 
@@ -111,7 +114,7 @@ The game gets a token from the provider (SDK or the provider's own sign-in scree
 | --------------------- | ------------------------------------------------------------ |
 | `POST /auth/google`   | The Google **ID token** (not the access token)               |
 | `POST /auth/facebook` | The Facebook access token, or the Limited Login token on iOS |
-| `POST /auth/apple`    | The `identityToken` from Sign in with Apple                  |
+| `POST /auth/apple`    | The `identityToken` from Sign in with Apple (iOS)            |
 
 Body: `{ "token": "...", "deviceInfo": "optional" }`. All three answer 200 with the same body as the email login plus `isNewUser`:
 
@@ -121,7 +124,41 @@ Body: `{ "token": "...", "deviceInfo": "optional" }`. All three answer 200 with 
 
 - The first sign-in creates the account with a name like `Player482913`. Use `isNewUser` to offer a name change.
 - The next sign-ins with the same provider account return the same player.
-- Apple sends the player's name only on the very first sign-in. The API doesn't need it, so the game can ignore it.
+- Apple gives the player's name to the app **only on the very first authorization**, and it is not inside the `identityToken`. On iOS, send it with that first sign-in as `"fullName": { "givenName": "...", "familyName": "..." }` (from `ASAuthorizationAppleIDCredential.fullName`). Later sign-ins don't need it. The API keeps the first name it gets and never replaces it. It is the real name of the player, kept with the Apple sign-in method, and it is not the display name.
+- When the player chose "Hide My Email", Apple gives a relay address like `xyz@privaterelay.appleid.com`. It works for email, and the identity says `isPrivateEmail: true`.
+
+### Which flow on each platform
+
+|          | Android                         | iOS                       | PC                              |
+| -------- | ------------------------------- | ------------------------- | ------------------------------- |
+| Google   | Google Sign-In plugin           | Google Sign-In plugin     | Browser through the API (below) |
+| Facebook | Facebook SDK                    | Facebook SDK              | Browser through the API (below) |
+| Apple    | Browser through the API (below) | Native Sign in with Apple | Browser through the API (below) |
+
+On Android, the Google plugin must use the **Web** client ID as "server client ID": that's the audience the API accepts.
+
+On PC the three providers use the same browser flow, so the game needs no OAuth code of its own.
+
+### Browser sign-in through the API (Google and Facebook on PC, Apple on Android and PC)
+
+Where the game has no SDK, the sign-in happens in the browser. The API sits in the middle: the provider sends the player back to an HTTPS page of the API (Apple only accepts that, and the codes of Google and Facebook can only be traded with a secret that never goes inside the game), and the API hands the game a short code at the end. It works the same for all of them, only `{provider}` changes: `google`, `facebook` or `apple`.
+
+1. Generate a **code verifier**: a random string of 43 to 128 characters (letters, digits, `-`, `.`, `_`, `~`). Keep it in memory. The **code challenge** is `base64url(sha256(codeVerifier))` without `=` padding (PKCE S256).
+2. Pick the **return url**:
+   - PC: start a small HTTP listener on `127.0.0.1` with a free port, for example `http://127.0.0.1:53682/callback`.
+   - Android: an app link scheme like `ripptopia://auth/callback`. Tell us the scheme, the server only accepts the ones on its list.
+3. Open in the system browser (PC) or a Custom Tab (Android):
+   ```
+   GET /auth/{provider}/web?returnUrl=<url encoded>&codeChallenge=<challenge>&state=<random>
+   ```
+4. The player signs in on the provider's page. The browser then lands on the return url:
+   - `?code=...&state=...` on success. Check that `state` is the one you sent.
+   - `?error=cancelled`, `?error={provider}_error` or `?error={provider}_unavailable` otherwise (for example `apple_error`).
+5. Within **2 minutes**, send `POST /auth/{provider}/web/token` with `{ "code": "...", "codeVerifier": "..." }`. The answer and the errors are the same as `POST /auth/{provider}`. A code only works on the route of its own provider.
+
+On PC, answer the browser from the listener with a short page like "You can close this window and go back to the game". The code is useless without the code verifier, so another app catching the return url can't sign in with it.
+
+For Apple, the game doesn't need to send the name in this flow: Apple posts it to the API on the first authorization, and the API keeps it.
 
 ### Same email, different account
 
@@ -141,12 +178,17 @@ Each identity looks like this:
 
 ```json
 {
-  "provider": "GOOGLE",
-  "email": "player@gmail.com",
+  "provider": "APPLE",
+  "email": "xyz@privaterelay.appleid.com",
+  "isPrivateEmail": true,
+  "givenName": "Ana",
+  "familyName": "Souza",
   "linkedAt": "2026-01-01T00:00:00.000Z",
   "lastUsedAt": null
 }
 ```
+
+`givenName` and `familyName` are only filled for Apple. When linking Apple on iOS, send `fullName` in the body too, like on the sign-in.
 
 Linking the same provider account twice is fine (same answer). One account can have only one identity per provider.
 
@@ -158,6 +200,8 @@ Until the Google client ids, the Facebook app and the Apple bundle id are set on
 - `mock:<id>:<email>`, for example `mock:tester1:tester1@example.com`
 
 The same `<id>` always returns the same player, so this is enough to test new accounts, returning players, the email conflict and linking. Fake tokens stop working for a provider as soon as its real settings are in place, and the production server won't accept them.
+
+The browser sign-in works the same way: until the provider settings exist, `GET /auth/{provider}/web` skips the provider's page and goes straight to the return url with a code. Add `mockUser=<id>` (and optionally `mockEmail=<email>`, `mockGivenName` and `mockFamilyName`) to choose the player and, for Apple, the name it would send. A `mockEmail` ending in `@privaterelay.appleid.com` behaves like a hidden email. The rest of the flow (state check, `POST /auth/{provider}/web/token` with the verifier) is the real one.
 
 ## Profile
 
@@ -188,3 +232,114 @@ All need `Authorization: Bearer <accessToken>`.
 - **Avatar**: one id from the avatar list, or `null` to remove it. The list is still a placeholder (`avatar_01` to `avatar_08`) until the game sends the real one.
 
 `GET /players/{id}` returns only `id`, `displayName` and `avatar`.
+
+## Friends
+
+All need `Authorization: Bearer <accessToken>`.
+
+| Route                                       | Success | What it does                                 |
+| ------------------------------------------- | ------- | -------------------------------------------- |
+| `GET /players/search?q=rx9`                 | 200     | Find players by the start of the name        |
+| `GET /friends`                              | 200     | The friends of the player                    |
+| `GET /friends/requests`                     | 200     | Pending requests: `incoming` and `outgoing`  |
+| `POST /friends/requests`                    | 200     | Send a request, body `{ "playerId": "..." }` |
+| `POST /friends/requests/{playerId}/accept`  | 200     | Accept a request you received                |
+| `POST /friends/requests/{playerId}/decline` | 204     | Decline a request you received               |
+| `DELETE /friends/requests/{playerId}`       | 204     | Cancel a request you sent                    |
+| `DELETE /friends/{playerId}`                | 204     | Remove a friend (for both players)           |
+
+- **Search**: the start of the display name, not case sensitive, letters, digits and `_` only. Up to 20 players. The player searching, banned and deleted players are left out.
+- **Sending**: if the other player had already sent you a request, you become friends right away and the answer has `"status": "accepted"` (otherwise `"requested"`).
+- **Limit**: 200 friends per player (`FRIEND_LIMIT_REACHED`).
+- Declining doesn't tell the other player.
+
+A friend looks like this:
+
+```json
+{
+  "id": "uuid",
+  "displayName": "Rx9_Runner",
+  "avatar": "avatar_03",
+  "since": "2026-01-01T00:00:00.000Z",
+  "status": "online"
+}
+```
+
+`status` is `online`, `in_match` or `offline`, as it is right now. `in_match` only shows up once matches exist.
+
+Errors: `CANNOT_FRIEND_YOURSELF` (400), `PLAYER_NOT_FOUND`, `FRIEND_REQUEST_NOT_FOUND`, `NOT_FRIENDS` (404), `ALREADY_FRIENDS`, `FRIEND_REQUEST_ALREADY_SENT`, `FRIEND_LIMIT_REACHED` (409), `RATE_LIMITED` (429, at most 30 searches or requests per minute).
+
+### Live updates (WebSocket)
+
+While the game is connected to `/ws`, friend requests and friends' status changes arrive as they happen. How to connect and every message: [WebSocket protocol](websocket-protocol.md).
+
+## Lobby
+
+`GET /lobby` (Bearer) returns how many players are online and the public rooms that are waiting and have a free seat (newest first, at most 20):
+
+```json
+{
+  "onlinePlayers": 42,
+  "rooms": [
+    {
+      "id": "uuid",
+      "code": "K7MX2Q",
+      "mode": "1v1",
+      "mapId": "map_arena",
+      "players": 1,
+      "maxPlayers": 2,
+      "host": { "id": "uuid", "displayName": "Rx9_Runner", "avatar": null }
+    }
+  ]
+}
+```
+
+Join a room by sending its `code` in the WebSocket `room.join` message. Refresh the list every few seconds while the lobby screen is open. Rooms themselves (create, join, start, selection) run on the WebSocket: see [WebSocket protocol](websocket-protocol.md#rooms).
+
+## Inventory and serum kits
+
+All need `Authorization: Bearer <accessToken>`.
+
+| Route             | Success | What it does                                               |
+| ----------------- | ------- | ---------------------------------------------------------- |
+| `GET /catalog`    | 200     | Characters and serums the game can use                     |
+| `GET /inventory`  | 200     | The player's items. Load it after sign-in                  |
+| `GET /kits`       | 200     | Kit 1, Kit 2 and the Last Loadout (selection screen boxes) |
+| `PUT /kits/{kit}` | 200     | Save kit `1` or `2`, body `{ "serumIds": [...] }` (0 to 3) |
+
+- **IDs:** characters `char_rx9`, `char_xandros`; serums `serum_pink`, `serum_blue`, `serum_red`, `serum_green`, `serum_purple`. Use these ids everywhere (selection, rooms, kits), never Unity's enum numbers.
+- **Starter items:** every player has the starter serums. For now that is all 5, so any kit is possible. They show up the first time the inventory is read.
+- **Kits:** each account has Kit 1 and Kit 2, for any character. A kit holds 0 to 3 serums the player owns; a serum may repeat (`["serum_blue", "serum_blue", "serum_blue"]` is fine). Saving again replaces it, and `[]` clears it. A kit never saved comes back empty.
+- **Last Loadout:** the character and serums the player took into their last match, whatever the character. `null` before the first match.
+- Tapping a box only fills the selection screen: send `room.select` with its serums as usual.
+
+An inventory item:
+
+```json
+{
+  "type": "serum",
+  "id": "serum_pink",
+  "quantity": 1,
+  "source": "starter",
+  "acquiredAt": "2026-12-07T12:00:00.000Z"
+}
+```
+
+`GET /kits`:
+
+```json
+{
+  "kits": [
+    { "kit": 1, "serumIds": ["serum_red", "serum_red", "serum_blue"] },
+    { "kit": 2, "serumIds": [] }
+  ],
+  "lastLoadout": {
+    "characterId": "char_xandros",
+    "serumIds": ["serum_pink"],
+    "matchId": "uuid",
+    "playedAt": "2026-12-10T18:00:00.000Z"
+  }
+}
+```
+
+Errors: `UNKNOWN_SERUM`, `VALIDATION_ERROR` (kit not 1 or 2, more than 3 serums) (400), `SERUM_NOT_OWNED` (403, `details.serumIds` lists them).

@@ -10,6 +10,7 @@ import {
   emailSchema,
   newPasswordSchema,
 } from '@/http/schemas/auth-schemas'
+import { errorResponses, RATE_LIMIT_ERRORS, VALIDATION_ERRORS } from '@/http/schemas/error-schemas'
 import { authRateLimit } from '@/http/utils/rate-limits'
 
 export const registerBodySchema = z.object({
@@ -29,8 +30,15 @@ export async function register(app: FastifyInstance) {
       schema: {
         tags: ['auth'],
         summary: 'Create an account with email and password',
+        description:
+          'Signs the player in right away. Without `displayName`, a name like `Player482913` is generated.',
         body: registerBodySchema,
-        response: { 201: authResponseSchema },
+        response: {
+          201: authResponseSchema,
+          ...errorResponses(VALIDATION_ERRORS, RATE_LIMIT_ERRORS, {
+            409: ['EMAIL_ALREADY_IN_USE', 'DISPLAY_NAME_TAKEN'],
+          }),
+        },
       },
     },
     registerController,

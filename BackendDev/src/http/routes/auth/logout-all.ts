@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { logoutAllController } from '@/http/controllers/auth/logout-all-controller'
 import { verifyAuthHook } from '@/http/middlewares/auth'
+import { AUTHENTICATED_ERRORS, errorResponses } from '@/http/schemas/error-schemas'
 
 export async function logoutAll(app: FastifyInstance) {
   app.withTypeProvider<ZodTypeProvider>().post(
@@ -12,9 +13,12 @@ export async function logoutAll(app: FastifyInstance) {
       preHandler: [verifyAuthHook],
       schema: {
         tags: ['auth'],
-        summary: 'End every session of the authenticated user',
+        summary: 'End every session of the player, on all devices',
         security: [{ bearerAuth: [] }],
-        response: { 204: z.null() },
+        response: {
+          204: z.null().meta({ description: 'All sessions ended' }),
+          ...errorResponses(AUTHENTICATED_ERRORS),
+        },
       },
     },
     logoutAllController,

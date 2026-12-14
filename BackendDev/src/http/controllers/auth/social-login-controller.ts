@@ -8,11 +8,12 @@ import { makeAuthenticateWithSocialUseCase } from '@/use-cases/factories/make-au
 
 export function socialLoginController(provider: SocialProvider) {
   return async (request: FastifyRequest<{ Body: SocialLoginBody }>, reply: FastifyReply) => {
-    const { token, deviceInfo } = request.body
+    const { token, deviceInfo, fullName } = request.body
 
     const { user, session, isNewUser } = await makeAuthenticateWithSocialUseCase().execute({
       provider,
       token,
+      name: provider === 'APPLE' ? fullName : undefined,
       ...sessionMetadata(request, deviceInfo),
     })
 

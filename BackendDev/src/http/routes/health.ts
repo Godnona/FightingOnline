@@ -16,11 +16,13 @@ export async function health(app: FastifyInstance) {
         tags: ['health'],
         summary: 'Liveness probe',
         response: {
-          200: z.object({
-            status: z.literal('ok'),
-            uptime: z.number(),
-            timestamp: z.iso.datetime(),
-          }),
+          200: z
+            .object({
+              status: z.literal('ok'),
+              uptime: z.number(),
+              timestamp: z.iso.datetime(),
+            })
+            .meta({ description: 'The API is up' }),
         },
       },
     },
@@ -38,14 +40,18 @@ export async function health(app: FastifyInstance) {
         tags: ['health'],
         summary: 'Readiness probe (checks the database)',
         response: {
-          200: z.object({
-            status: z.literal('ok'),
-            checks: z.object({ database: dependencyStatus }),
-          }),
-          503: z.object({
-            status: z.literal('unavailable'),
-            checks: z.object({ database: dependencyStatus }),
-          }),
+          200: z
+            .object({
+              status: z.literal('ok'),
+              checks: z.object({ database: dependencyStatus }),
+            })
+            .meta({ description: 'Ready to serve requests' }),
+          503: z
+            .object({
+              status: z.literal('unavailable'),
+              checks: z.object({ database: dependencyStatus }),
+            })
+            .meta({ description: 'A dependency is down' }),
         },
       },
     },

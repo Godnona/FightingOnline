@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SerumInjectorManager : MonoBehaviour
@@ -20,6 +21,7 @@ public class SerumInjectorManager : MonoBehaviour
             if (!slot.isFilled)
             {
                 slot.FillSlot(selectedType, selectedSprite);
+                SyncBackendSerumIds();
                 return;
             }
         }
@@ -51,5 +53,22 @@ public class SerumInjectorManager : MonoBehaviour
                 slots[i].ClearSlot();
             }
         }
+
+        SyncBackendSerumIds();
+    }
+
+    private void SyncBackendSerumIds()
+    {
+        List<string> serumIds = new List<string>(slots.Length);
+
+        foreach (SerumSlot slot in slots)
+        {
+            if (slot.isFilled)
+            {
+                serumIds.Add(slot.CurrentSerumId);
+            }
+        }
+
+        GameSession.EnsureExists().SelectSerums(serumIds);
     }
 }

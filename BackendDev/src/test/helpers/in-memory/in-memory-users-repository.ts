@@ -29,6 +29,22 @@ export class InMemoryUsersRepository implements UsersRepository {
     return user ? { ...user } : null
   }
 
+  async searchByDisplayName(
+    prefix: string,
+    { excludeId, limit }: { excludeId: string; limit: number },
+  ) {
+    return this.db.users
+      .filter(
+        (user) =>
+          user.id !== excludeId &&
+          user.status === 'ACTIVE' &&
+          user.displayName.toLowerCase().startsWith(prefix.toLowerCase()),
+      )
+      .sort((a, b) => a.displayName.toLowerCase().localeCompare(b.displayName.toLowerCase()))
+      .slice(0, limit)
+      .map((user) => ({ ...user }))
+  }
+
   async create({ identity, ...data }: CreateUserData): Promise<UserWithIdentities> {
     if (this.db.users.some((item) => equalsIgnoringCase(item.displayName, data.displayName))) {
       throw new UniqueConstraintError(['displayName'])

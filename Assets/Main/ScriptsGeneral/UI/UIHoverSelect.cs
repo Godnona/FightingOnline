@@ -15,6 +15,26 @@ public class UIHoverSelect : MonoBehaviour,
     Green,
     Purple
 }
+    public static string ToBackendId(SerumType type)
+    {
+        switch (type)
+        {
+            case SerumType.Pink:
+                return BackendGameIds.SerumPink;
+            case SerumType.Blue:
+                return BackendGameIds.SerumBlue;
+            case SerumType.Red:
+                return BackendGameIds.SerumRed;
+            case SerumType.Green:
+                return BackendGameIds.SerumGreen;
+            case SerumType.Purple:
+                return BackendGameIds.SerumPurple;
+            default:
+                return string.Empty;
+        }
+    }
+
+    public string SerumId { get { return ToBackendId(serumType); } }
     public RectTransform targetToScale;
     public GameObject infoPanel;
     public SerumPlatformManager platformManager;

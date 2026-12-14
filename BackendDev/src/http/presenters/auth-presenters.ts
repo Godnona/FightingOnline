@@ -14,6 +14,9 @@ export function presentIdentity(identity: UserIdentity) {
   return {
     provider: identity.provider,
     email: identity.email,
+    isPrivateEmail: identity.isPrivateEmail,
+    givenName: identity.givenName,
+    familyName: identity.familyName,
     linkedAt: identity.createdAt.toISOString(),
     lastUsedAt: identity.lastUsedAt?.toISOString() ?? null,
   }

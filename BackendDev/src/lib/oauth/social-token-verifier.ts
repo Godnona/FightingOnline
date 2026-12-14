@@ -8,6 +8,14 @@ export type SocialProfile = {
   providerUserId: string
   /** only set when the provider says the email is verified */
   email: string | null
+  /** apple's private relay address (is_private_email claim) */
+  isPrivateEmail?: boolean
+}
+
+/** the name apple hands out on the first authorization only, never inside the token */
+export type ProviderName = {
+  givenName?: string | null
+  familyName?: string | null
 }
 
 export type SocialTokenVerification =

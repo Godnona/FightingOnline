@@ -523,7 +523,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectButton
   characterSelectManager: {fileID: 1054436003}
-  characterId: 4
+  characterId:
 --- !u!1 &28773661
 GameObject:
   m_ObjectHideFlags: 0
@@ -2398,7 +2398,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectButton
   characterSelectManager: {fileID: 1054436003}
-  characterId: 2
+  characterId: char_xandros
 --- !u!1 &232271315
 GameObject:
   m_ObjectHideFlags: 0
@@ -8036,7 +8036,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectButton
   characterSelectManager: {fileID: 1054436003}
-  characterId: 0
+  characterId:
 --- !u!1 &840754349
 GameObject:
   m_ObjectHideFlags: 0
@@ -10737,6 +10737,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1054436004}
   - component: {fileID: 1054436003}
+  - component: {fileID: 875164329}
   m_Layer: 0
   m_Name: CharacterSelectFlow
   m_TagString: Untagged
@@ -10757,7 +10758,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectManager
   sceneLoader: {fileID: 0}
-  defaultCharacterId: -1
+  defaultCharacterId:
 --- !u!4 &1054436004
 Transform:
   m_ObjectHideFlags: 0
@@ -14159,7 +14160,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectButton
   characterSelectManager: {fileID: 1054436003}
-  characterId: 1
+  characterId: char_rx9
 --- !u!1 &1422476804
 GameObject:
   m_ObjectHideFlags: 0
@@ -23310,7 +23311,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectButton
   characterSelectManager: {fileID: 1054436003}
-  characterId: 3
+  characterId:
 --- !u!1 &2117622720
 GameObject:
   m_ObjectHideFlags: 0
@@ -23763,3 +23764,17 @@ SceneRoots:
   - {fileID: 1752128412}
   - {fileID: 1435886620}
   - {fileID: 1054436004}
+--- !u!114 &875164329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1054436002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4db46598f66038448ada37c39f9e123a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  readyButton: {fileID: 1238544415}
+  feedbackText: {fileID: 0}

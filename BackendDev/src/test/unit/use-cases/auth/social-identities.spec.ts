@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { MockTokenVerifier } from '@/lib/oauth/mock-token-verifier'
 import { UniqueConstraintError } from '@/repositories/_errors/unique-constraint-error'
 import {
   AccountBannedError,
@@ -43,6 +44,61 @@ describe('social identities', () => {
         passwordHash: null,
       })
       expect(ctx.db.identities[0]?.emailVerifiedAt).toBeInstanceOf(Date)
+    })
+
+    describe('apple name and private email', () => {
+      const appleLogin = (token: string, name?: { givenName?: string; familyName?: string }) =>
+        ctx.socialLogin.execute({ provider: 'APPLE', token, name })
+
+      beforeEach(() => {
+        ctx.socialVerifiers.APPLE = new MockTokenVerifier()
+      })
+
+      it('keeps the name and the private relay flag from the first sign-in', async () => {
+        await appleLogin('mock:a1:xyz@privaterelay.appleid.com', {
+          givenName: '  Ana ',
+          familyName: 'Souza',
+        })
+
+        expect(ctx.db.identities[0]).toMatchObject({
+          provider: 'APPLE',
+          email: 'xyz@privaterelay.appleid.com',
+          isPrivateEmail: true,
+          givenName: 'Ana',
+          familyName: 'Souza',
+        })
+      })
+
+      it('never replaces a saved name', async () => {
+        await appleLogin('mock:a1', { givenName: 'Ana', familyName: 'Souza' })
+        await appleLogin('mock:a1', { givenName: 'Other', familyName: 'Name' })
+
+        expect(ctx.db.identities[0]).toMatchObject({ givenName: 'Ana', familyName: 'Souza' })
+      })
+
+      it('fills a missing name on a later sign-in', async () => {
+        await appleLogin('mock:a1')
+        await appleLogin('mock:a1', { givenName: 'Ana' })
+
+        expect(ctx.db.identities[0]).toMatchObject({ givenName: 'Ana', familyName: null })
+      })
+
+      it('saves the name when apple is linked to an existing account', async () => {
+        const { user } = await registerEmailUser()
+
+        const identity = await ctx.linkIdentity.execute({
+          userId: user.id,
+          provider: 'APPLE',
+          token: 'mock:a2:hidden@privaterelay.appleid.com',
+          name: { givenName: 'Ana', familyName: 'Souza' },
+        })
+
+        expect(identity).toMatchObject({
+          givenName: 'Ana',
+          familyName: 'Souza',
+          isPrivateEmail: true,
+        })
+      })
     })
 
     it('signs in to the same account afterwards', async () => {

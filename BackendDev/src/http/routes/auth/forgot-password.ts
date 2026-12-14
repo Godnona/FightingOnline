@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { forgotPasswordController } from '@/http/controllers/auth/forgot-password-controller'
 import { emailSchema } from '@/http/schemas/auth-schemas'
+import { errorResponses, RATE_LIMIT_ERRORS, VALIDATION_ERRORS } from '@/http/schemas/error-schemas'
 import { authRateLimit } from '@/http/utils/rate-limits'
 
 export const forgotPasswordBodySchema = z.object({
@@ -19,9 +20,15 @@ export async function forgotPassword(app: FastifyInstance) {
       config: { rateLimit: authRateLimit },
       schema: {
         tags: ['auth'],
-        summary: 'Email a password reset code (same response whether the account exists or not)',
+        summary: 'Email a password reset code',
+        description:
+          'Always 202, so the game cannot tell whether the account exists. The email has a 6 digit code that expires in 30 minutes. ' +
+          'Asking again kills the previous code, and at most 5 codes per hour are sent to the same account.',
         body: forgotPasswordBodySchema,
-        response: { 202: z.object({ message: z.string() }) },
+        response: {
+          202: z.object({ message: z.string() }).meta({ description: 'Request accepted' }),
+          ...errorResponses(VALIDATION_ERRORS, RATE_LIMIT_ERRORS),
+        },
       },
     },
     forgotPasswordController,

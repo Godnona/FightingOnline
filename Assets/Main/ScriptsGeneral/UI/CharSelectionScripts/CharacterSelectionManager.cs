@@ -157,6 +157,7 @@ public void SelectSlotFromClick(CharacterSlot slot)
 
     lockedSlot = slot;
     lockedSlot.Lock();
+    SyncBackendCharacterId(lockedSlot);
 
   //  DeactivateIfNeeded();   // 🔥 ADD THIS
 }
@@ -169,6 +170,18 @@ void LockSlot(CharacterSlot slot)
 
     lockedSlot = slot;
     lockedSlot.Lock();
+    SyncBackendCharacterId(lockedSlot);
+}
+
+void SyncBackendCharacterId(CharacterSlot slot)
+{
+    GameSession session = GameSession.EnsureExists();
+    string characterId = slot.BackendCharacterId;
+
+    if (BackendGameIds.IsCharacterId(characterId))
+        session.SelectCharacter(characterId);
+    else
+        session.ClearSelectedCharacter();
 }
 void DetectInputMode()
 {
@@ -261,12 +274,21 @@ void UpdateReadyButton()
     if (selectionButton != null && selectionButton.image != null)
         selectionButton.image.sprite = isXandrosActive ? greenSprite : yellowSprite;
 
-    // 🔥 REAL interactable control
+    bool canReady = isXandrosActive;
+    GameSession session = GameSession.EnsureExists();
+    if (session.SelectedGameMode == GameMode.GridWarsOnline)
+    {
+        var uniqueSerums = new System.Collections.Generic.HashSet<string>(session.SelectedSerumIds);
+        canReady = BackendGameIds.IsCharacterId(session.SelectedCharacterId) &&
+                   session.SelectedSerumIds.Count == 3 && uniqueSerums.Count == 3;
+    }
+
+    // Online readiness depends on a valid character and three distinct serums.
     if (readyCanvasGroup != null)
     {
-        readyCanvasGroup.interactable = isXandrosActive;
-        readyCanvasGroup.blocksRaycasts = isXandrosActive;
-        readyCanvasGroup.alpha = isXandrosActive ? 1f : 0.6f;
+        readyCanvasGroup.interactable = canReady;
+        readyCanvasGroup.blocksRaycasts = canReady;
+        readyCanvasGroup.alpha = canReady ? 1f : 0.6f;
     }
 }
 void DeactivateIfNeeded()

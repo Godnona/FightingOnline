@@ -54,6 +54,19 @@ model User {
   refreshTokens       RefreshToken[]
   passwordResetTokens PasswordResetToken[]
 
+  friendRequestsSent     FriendRequest[] @relation("FriendRequestSender")
+  friendRequestsReceived FriendRequest[] @relation("FriendRequestReceiver")
+  friendshipsAsA         Friendship[]    @relation("FriendshipUserA")
+  friendshipsAsB         Friendship[]    @relation("FriendshipUserB")
+
+  roomsHosted Room[]      @relation("RoomHost")
+  roomMember  RoomMember?
+
+  inventory InventoryItem[]
+  serumKits SerumKit[]
+
+  matches MatchPlayer[]
+
   @@map("users")
 }
 
@@ -66,6 +79,11 @@ model UserIdentity {
   email           String?          @db.Citext
   emailVerifiedAt DateTime?        @map("email_verified_at") @db.Timestamptz(3)
   passwordHash    String?          @map("password_hash")
+  /// apple sends the name only on the very first authorization, so it is kept from then on
+  givenName       String?          @map("given_name")
+  familyName      String?          @map("family_name")
+  /// apple's private relay address (hide my email)
+  isPrivateEmail  Boolean          @default(false) @map("is_private_email")
   lastUsedAt      DateTime?        @map("last_used_at") @db.Timestamptz(3)
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -112,4 +130,245 @@ model PasswordResetToken {
 
   @@index([userId])
   @@map("password_reset_tokens")
+}
+
+/// pending only: accepting turns it into a friendship, declining or cancelling deletes it
+model FriendRequest {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  senderId   String   @map("sender_id") @db.Uuid
+  receiverId String   @map("receiver_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  sender   User @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("FriendRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId])
+  @@map("friend_requests")
+}
+
+/// one row per pair: userAId is always the smaller id (check constraint)
+model Friendship {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userAId   String   @map("user_a_id") @db.Uuid
+  userBId   String   @map("user_b_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  userA User @relation("FriendshipUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB User @relation("FriendshipUserB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+  @@map("friendships")
+}
+
+enum RoomVisibility {
+  /// only joined by code
+  PRIVATE
+  /// also listed in the lobby
+  PUBLIC
+}
+
+/// waiting: players gather, the host can start. confirming: a matchmaking pair has 15 s to accept.
+/// selecting: 60 s to pick character and serums.
+/// locked: picks are final, the match loads.
+enum RoomPhase {
+  WAITING
+  CONFIRMING
+  SELECTING
+  LOCKED
+}
+
+/// where the room came from
+enum RoomSource {
+  CUSTOM
+  INVITE
+  MATCHMAKING
+}
+
+enum RoomStatus {
+  OPEN
+  CLOSED
+}
+
+/// A room before the match: made by the shared selection of a friend invite, or created by a
+/// player and joined by code.
+model Room {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  /// short code to join, shown to the players
+  code              String         @unique
+  hostId            String         @map("host_id") @db.Uuid
+  mode              String
+  mapId             String         @map("map_id")
+  maxPlayers        Int            @map("max_players")
+  visibility        RoomVisibility @default(PRIVATE)
+  status            RoomStatus     @default(OPEN)
+  /// shown to the players; "<host>'s room" unless the host names it
+  name              String         @default("Room")
+  phase             RoomPhase      @default(WAITING)
+  /// end of the selection, while phase is SELECTING
+  selectionDeadline DateTime?      @map("selection_deadline") @db.Timestamptz(3)
+  /// end of the accept window, while phase is CONFIRMING (matchmaking)
+  acceptDeadline    DateTime?      @map("accept_deadline") @db.Timestamptz(3)
+  source            RoomSource     @default(CUSTOM)
+  /// the build of a matchmaking pair (docs/match-contract.md, "Build version")
+  simulationVersion String?        @map("simulation_version")
+  configurationHash String?        @map("configuration_hash")
+  /// the friend invite this room came from, if any
+  inviteId          String?        @map("invite_id") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  closedAt          DateTime?      @map("closed_at") @db.Timestamptz(3)
+
+  host    User         @relation("RoomHost", fields: [hostId], references: [id], onDelete: Cascade)
+  members RoomMember[]
+  matches Match[]
+
+  @@index([status, visibility])
+  @@map("rooms")
+}
+
+/// Who is in a room right now. Rows go away on leave, so a player is in one room at most.
+model RoomMember {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  roomId      String   @map("room_id") @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  characterId String?  @map("character_id")
+  serumIds    String[] @map("serum_ids")
+  ready       Boolean  @default(false)
+  joinedAt    DateTime @default(now()) @map("joined_at") @db.Timestamptz(3)
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId])
+  @@map("room_members")
+}
+
+/// Playable characters. The id is the canonical id shared with the Unity client (char_rx9).
+model Character {
+  id        String   @id
+  name      String
+  /// inactive characters can't be picked, but old matches keep pointing at them
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  matchPlayers MatchPlayer[]
+
+  @@map("characters")
+}
+
+/// Serums. The id is the canonical id shared with the Unity client (serum_pink).
+model Serum {
+  id        String   @id
+  name      String
+  active    Boolean  @default(true)
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("serums")
+}
+
+enum ItemType {
+  SERUM
+}
+
+/// What a player owns. One row per item: granting it again changes nothing.
+model InventoryItem {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  itemType   ItemType @map("item_type")
+  /// the catalog id of the item (a serum id for SERUM)
+  itemId     String   @map("item_id")
+  quantity   Int      @default(1)
+  /// why the player has it: starter, admin, ...
+  source     String
+  acquiredAt DateTime @default(now()) @map("acquired_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemType, itemId])
+  @@map("inventory_items")
+}
+
+/// A serum preset of the account (Kit 1, Kit 2), for any character: one tap on the selection
+/// screen fills the slots with it. Check constraints: kit 1 or 2, up to 3 serums.
+model SerumKit {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  kit       Int
+  /// 0 to 3, in slot order; a serum may repeat
+  serumIds  String[] @map("serum_ids")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kit])
+  @@map("serum_kits")
+}
+
+/// docs/match-contract.md, "Match states". finished, cancelled and abandoned are final
+enum MatchStatus {
+  /// waiting for both players to pass Photon custom authentication
+  PENDING
+  IN_PROGRESS
+  FINISHED
+  /// never started
+  CANCELLED
+  /// started, but ended without a normal result
+  ABANDONED
+}
+
+/// A match, created when the picks of a room lock. The Photon room is named after the id.
+model Match {
+  id                String      @id @default(uuid(7)) @db.Uuid
+  /// the room the players came from
+  roomId            String?     @map("room_id") @db.Uuid
+  source            RoomSource
+  mode              String
+  mapId             String      @map("map_id")
+  status            MatchStatus @default(PENDING)
+  /// the players' build (docs/match-contract.md, "Build version")
+  simulationVersion String?     @map("simulation_version")
+  configurationHash String?     @map("configuration_hash")
+  /// network profile id passed to both clients ("default_v1" in the alpha)
+  networkProfile    String      @map("network_profile")
+  /// while PENDING: if both players haven't passed Photon auth by then, the match is cancelled
+  connectDeadline   DateTime    @map("connect_deadline") @db.Timestamptz(3)
+  /// tickets stop working, and a match still in progress becomes abandoned
+  expiresAt         DateTime    @map("expires_at") @db.Timestamptz(3)
+  /// why it was cancelled or abandoned
+  endReason         String?     @map("end_reason")
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  startedAt         DateTime?   @map("started_at") @db.Timestamptz(3)
+  endedAt           DateTime?   @map("ended_at") @db.Timestamptz(3)
+
+  room    Room?         @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  players MatchPlayer[]
+
+  @@index([status])
+  @@map("matches")
+}
+
+/// A player in a match, with the pick locked in the room.
+model MatchPlayer {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  matchId         String    @map("match_id") @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  /// 1, 2, ...: player1 and player2 of the result (a check constraint keeps it positive)
+  slot            Int
+  characterId     String    @map("character_id")
+  serumIds        String[]  @map("serum_ids")
+  /// the designated client that sends the result
+  resultReporter  Boolean   @default(false) @map("result_reporter")
+  /// first time the player passed Photon custom authentication
+  authenticatedAt DateTime? @map("authenticated_at") @db.Timestamptz(3)
+
+  match     Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id])
+
+  @@unique([matchId, slot])
+  @@unique([matchId, userId])
+  @@index([userId])
+  @@map("match_players")
 }

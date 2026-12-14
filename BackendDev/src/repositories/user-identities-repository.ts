@@ -3,7 +3,10 @@ import type { IdentityProvider, UserIdentity } from '@/generated/prisma/client'
 import type { CreateIdentityData } from './users-repository'
 
 export type UpdateIdentityData = Partial<
-  Pick<UserIdentity, 'email' | 'emailVerifiedAt' | 'passwordHash' | 'lastUsedAt'>
+  Pick<
+    UserIdentity,
+    'email' | 'emailVerifiedAt' | 'passwordHash' | 'lastUsedAt' | 'givenName' | 'familyName'
+  >
 >
 
 export type DeleteIdentityResult = 'deleted' | 'not_found' | 'last_identity'

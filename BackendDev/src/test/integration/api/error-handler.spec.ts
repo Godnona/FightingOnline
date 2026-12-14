@@ -64,6 +64,7 @@ describe('error handler', () => {
     expect(response.json()).toEqual({
       code: 'INTERNAL_SERVER_ERROR',
       message: 'Internal server error',
+      details: {},
     })
   })
 
@@ -78,6 +79,6 @@ describe('error handler', () => {
     const response = await app.inject({ method: 'GET', url: '/does-not-exist' })
 
     expect(response.statusCode).toBe(404)
-    expect(response.json()).toMatchObject({ code: 'ROUTE_NOT_FOUND' })
+    expect(response.json()).toMatchObject({ code: 'ROUTE_NOT_FOUND', details: {} })
   })
 })

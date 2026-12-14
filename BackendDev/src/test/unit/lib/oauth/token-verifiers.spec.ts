@@ -46,7 +46,11 @@ describe('OidcTokenVerifier', () => {
   it('accepts a valid token from any configured audience', async () => {
     expect(await verifier.verify(await sign())).toEqual({
       valid: true,
-      profile: { providerUserId: 'provider-user-1', email: 'player@example.com' },
+      profile: {
+        providerUserId: 'provider-user-1',
+        email: 'player@example.com',
+        isPrivateEmail: false,
+      },
     })
   })
 
@@ -57,6 +61,19 @@ describe('OidcTokenVerifier', () => {
     // apple sends the flag as a string
     const apple = await verifier.verify(await sign({ email_verified: 'true' }))
     expect(apple).toMatchObject({ valid: true, profile: { email: 'player@example.com' } })
+  })
+
+  it("flags apple's private relay emails", async () => {
+    for (const claim of [true, 'true']) {
+      const result = await verifier.verify(await sign({ is_private_email: claim }))
+      expect(result).toMatchObject({ valid: true, profile: { isPrivateEmail: true } })
+    }
+
+    // no verified email, nothing to flag
+    const unverified = await verifier.verify(
+      await sign({ is_private_email: true, email_verified: false }),
+    )
+    expect(unverified).toMatchObject({ profile: { email: null, isPrivateEmail: false } })
   })
 
   it.each([
@@ -171,7 +188,7 @@ describe('MockTokenVerifier', () => {
   it('accepts mock tokens and prefixes the id', async () => {
     expect(await verifier.verify('mock:player-1')).toEqual({
       valid: true,
-      profile: { providerUserId: 'mock:player-1', email: null },
+      profile: { providerUserId: 'mock:player-1', email: null, isPrivateEmail: false },
     })
     expect(await verifier.verify('mock:player-1:Me@Example.com')).toMatchObject({
       profile: { email: 'me@example.com' },

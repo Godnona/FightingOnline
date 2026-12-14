@@ -79,6 +79,38 @@ describe('social auth routes', () => {
       })
     })
 
+    it('saves the name apple sends on the first sign-in and flags the private email', async () => {
+      const response = await request('POST', '/auth/apple', {
+        payload: {
+          token: 'mock:a1:abc123@privaterelay.appleid.com',
+          fullName: { givenName: 'Ana', familyName: 'Souza' },
+        },
+      })
+      expect(response.statusCode).toBe(200)
+
+      const listed = await request('GET', '/auth/identities', {
+        accessToken: response.json<SocialAuthBody>().session.accessToken,
+      })
+      expect(listed.json<{ identities: IdentityBody[] }>().identities[0]).toMatchObject({
+        provider: 'APPLE',
+        email: 'abc123@privaterelay.appleid.com',
+        isPrivateEmail: true,
+        givenName: 'Ana',
+        familyName: 'Souza',
+      })
+    })
+
+    it('ignores fullName on google and facebook', async () => {
+      const response = await request('POST', '/auth/google', {
+        payload: { token: 'mock:g1', fullName: { givenName: 'Ana' } },
+      })
+
+      // zod strips unknown keys: accepted, but the name is not saved
+      expect(response.statusCode).toBe(200)
+      const identity = await prisma.userIdentity.findFirstOrThrow()
+      expect(identity.givenName).toBeNull()
+    })
+
     it('signs in to the existing account', async () => {
       const first = (await socialLogin('google', 'mock:p1')).json<SocialAuthBody>()
       const second = await socialLogin('google', 'mock:p1')

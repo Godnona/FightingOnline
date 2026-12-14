@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class CharacterSelectButton : MonoBehaviour
 {
     [SerializeField] private CharacterSelectManager characterSelectManager;
-    [SerializeField] private int characterId;
+    [SerializeField] private string characterId;
 
     private Button button;
 
@@ -16,6 +16,15 @@ public class CharacterSelectButton : MonoBehaviour
         if (characterSelectManager == null)
         {
             characterSelectManager = FindFirstObjectByType<CharacterSelectManager>();
+        }
+
+        if (string.IsNullOrEmpty(characterId))
+        {
+            CharacterSlot slot = GetComponent<CharacterSlot>();
+            if (slot != null)
+            {
+                characterId = slot.BackendCharacterId;
+            }
         }
     }
 

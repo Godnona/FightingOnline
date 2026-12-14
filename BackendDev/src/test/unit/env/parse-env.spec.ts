@@ -49,6 +49,12 @@ describe('parseEnv', () => {
     ).toBe('postgres://user:pass@localhost/app')
   })
 
+  it('sizes the database pool', () => {
+    expect(parseEnv(required).DATABASE_POOL_MAX).toBe(10)
+    expect(parseEnv({ ...required, DATABASE_POOL_MAX: '4' }).DATABASE_POOL_MAX).toBe(4)
+    expect(() => parseEnv({ ...required, DATABASE_POOL_MAX: '0' })).toThrow(/DATABASE_POOL_MAX/)
+  })
+
   it('requires a JWT secret of at least 32 characters', () => {
     expect(() => parseEnv({ DATABASE_URL: required.DATABASE_URL })).toThrow(/JWT_SECRET/)
     expect(() => parseEnv({ ...required, JWT_SECRET: 'too-short' })).toThrow(/JWT_SECRET/)
@@ -101,6 +107,79 @@ describe('parseEnv', () => {
       'xandros_face',
     ])
     expect(() => parseEnv({ ...required, AVATAR_IDS: 'bad id' })).toThrow(/AVATAR_IDS/)
+  })
+
+  it('turns the docs on outside production only, unless told otherwise', () => {
+    expect(parseEnv(required).DOCS_ENABLED).toBe(true)
+    expect(parseEnv({ ...required, NODE_ENV: 'production' }).DOCS_ENABLED).toBe(false)
+    expect(parseEnv({ ...required, DOCS_ENABLED: 'false' }).DOCS_ENABLED).toBe(false)
+  })
+
+  it('requires docs credentials when the docs are on in production', () => {
+    const production = { ...required, NODE_ENV: 'production', DOCS_ENABLED: 'true' }
+
+    expect(() => parseEnv(production)).toThrow(/DOCS_PASSWORD/)
+    expect(() => parseEnv({ ...production, DOCS_USERNAME: 'unity' })).toThrow(/DOCS_PASSWORD/)
+    expect(
+      parseEnv({ ...production, DOCS_USERNAME: 'unity', DOCS_PASSWORD: 'secret' }).DOCS_ENABLED,
+    ).toBe(true)
+  })
+
+  it('reads the apple web sign-in settings, all or none', () => {
+    const apple = {
+      APPLE_TEAM_ID: 'TEAM123456',
+      APPLE_SERVICES_ID: 'com.ripptopia.game.signin',
+      APPLE_KEY_ID: 'KEY1234567',
+      APPLE_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----',
+      APPLE_REDIRECT_URI: 'https://api-staging.ripptopia.com/auth/apple/callback',
+    }
+
+    const env = parseEnv({ ...required, ...apple, SIGN_IN_RETURN_SCHEMES: 'ripptopia' })
+    expect(env.APPLE_PRIVATE_KEY).toBe(
+      '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----',
+    )
+    expect(env.SIGN_IN_RETURN_SCHEMES).toEqual(['ripptopia'])
+
+    expect(parseEnv({ ...required, APPLE_REDIRECT_URI: '' }).APPLE_REDIRECT_URI).toBeUndefined()
+    expect(() => parseEnv({ ...required, APPLE_TEAM_ID: 'TEAM123456' })).toThrow(
+      /APPLE_SERVICES_ID/,
+    )
+    expect(() =>
+      parseEnv({ ...required, ...apple, APPLE_REDIRECT_URI: 'http://insecure.example.com/cb' }),
+    ).toThrow(/APPLE_REDIRECT_URI/)
+    expect(() => parseEnv({ ...required, SIGN_IN_RETURN_SCHEMES: 'Bad Scheme' })).toThrow(
+      /SIGN_IN_RETURN_SCHEMES/,
+    )
+  })
+
+  it('reads the google browser sign-in settings, all three or none', () => {
+    const google = {
+      GOOGLE_WEB_CLIENT_ID: 'web-client.apps.googleusercontent.com',
+      GOOGLE_WEB_CLIENT_SECRET: 'secret',
+      GOOGLE_REDIRECT_URI: 'https://api-staging.ripptopia.com/auth/google/callback',
+    }
+    expect(parseEnv({ ...required, ...google }).GOOGLE_WEB_CLIENT_ID).toBe(
+      google.GOOGLE_WEB_CLIENT_ID,
+    )
+    expect(() => parseEnv({ ...required, GOOGLE_WEB_CLIENT_ID: 'x' })).toThrow(
+      /GOOGLE_REDIRECT_URI/,
+    )
+    expect(() =>
+      parseEnv({ ...required, ...google, GOOGLE_REDIRECT_URI: 'http://insecure.example.com/cb' }),
+    ).toThrow(/GOOGLE_REDIRECT_URI/)
+  })
+
+  it('reads the facebook browser sign-in callback, https only', () => {
+    expect(parseEnv(required).FACEBOOK_REDIRECT_URI).toBeUndefined()
+    expect(
+      parseEnv({
+        ...required,
+        FACEBOOK_REDIRECT_URI: 'https://api-staging.ripptopia.com/auth/facebook/callback',
+      }).FACEBOOK_REDIRECT_URI,
+    ).toBe('https://api-staging.ripptopia.com/auth/facebook/callback')
+    expect(() =>
+      parseEnv({ ...required, FACEBOOK_REDIRECT_URI: 'http://insecure.example.com/cb' }),
+    ).toThrow(/FACEBOOK_REDIRECT_URI/)
   })
 
   it('requires the facebook app id and secret together', () => {

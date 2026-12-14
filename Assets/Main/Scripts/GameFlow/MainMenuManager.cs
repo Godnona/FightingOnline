@@ -26,7 +26,8 @@ public class MainMenuManager : MonoBehaviour
 
     public void StartGridWarsOnline()
     {
-        StartGameMode(GameMode.GridWarsOnline);
+        GameSession.EnsureExists().SelectGameMode(GameMode.GridWarsOnline);
+        UnityEngine.SceneManagement.SceneManager.LoadScene("RoomOnline");
     }
 
     public void StartLab()

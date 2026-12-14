@@ -119,3 +119,21 @@ export class IdentityNotFoundError extends DomainError {
     super('Your account has no identity from this provider')
   }
 }
+
+export class InvalidReturnUrlError extends DomainError {
+  readonly code = 'INVALID_RETURN_URL'
+
+  constructor() {
+    super(
+      'returnUrl must be a loopback address (http://127.0.0.1:<port>/...) or an allowed app scheme',
+    )
+  }
+}
+
+export class InvalidSignInCodeError extends DomainError {
+  readonly code = 'INVALID_SIGN_IN_CODE'
+
+  constructor() {
+    super('The sign-in code is invalid or expired, or the code verifier does not match')
+  }
+}

@@ -64,6 +64,10 @@ export class OidcTokenVerifier implements SocialTokenVerifier {
         ? normalizeEmail(payload.email)
         : null
 
-    return { valid: true, profile: { providerUserId: payload.sub, email } }
+    // apple sends booleans as strings in some tokens
+    const isPrivateEmail =
+      email !== null && (payload.is_private_email === true || payload.is_private_email === 'true')
+
+    return { valid: true, profile: { providerUserId: payload.sub, email, isPrivateEmail } }
   }
 }

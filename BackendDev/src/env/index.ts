@@ -29,6 +29,7 @@ export const envSchema = z
     TRUST_PROXY: z.stringbool().default(false),
     CORS_ORIGINS: commaSeparatedList,
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
 
     JWT_SECRET: z.string().min(32, 'must be at least 32 characters long'),
     JWT_ISSUER: z.string().min(1).default('ripptopia-api'),
@@ -47,6 +48,10 @@ export const envSchema = z
     MAIL_FROM: z.string().min(1).default('Ripptopia <no-reply@ripptopia.local>'),
 
     GOOGLE_CLIENT_IDS: commaSeparatedList,
+    // google sign-in in the browser (pc): the web oauth client and our callback. all three or none
+    GOOGLE_WEB_CLIENT_ID: optionalString,
+    GOOGLE_WEB_CLIENT_SECRET: optionalString,
+    GOOGLE_REDIRECT_URI: optionalString.pipe(z.url({ protocol: /^https$/ }).optional()),
     FACEBOOK_APP_ID: optionalString,
     FACEBOOK_APP_SECRET: optionalString,
     FACEBOOK_GRAPH_API_VERSION: z
@@ -54,7 +59,25 @@ export const envSchema = z
       .regex(/^v\d+\.\d+$/, 'must look like v24.0')
       .default('v24.0'),
     APPLE_CLIENT_IDS: commaSeparatedList,
+    // sign in with apple on the web (android and pc). all five or none
+    APPLE_TEAM_ID: optionalString,
+    APPLE_SERVICES_ID: optionalString,
+    APPLE_KEY_ID: optionalString,
+    // the .p8 file contents; "\n" written as two characters also works (one-line env values)
+    APPLE_PRIVATE_KEY: optionalString.transform((value) => value?.replaceAll('\\n', '\n')),
+    APPLE_REDIRECT_URI: optionalString.pipe(z.url({ protocol: /^https$/ }).optional()),
+    // facebook login in the browser (pc): our callback, as listed in "Valid OAuth Redirect URIs"
+    FACEBOOK_REDIRECT_URI: optionalString.pipe(z.url({ protocol: /^https$/ }).optional()),
+    // custom url schemes the game may return to after a browser sign-in (loopback is always allowed)
+    SIGN_IN_RETURN_SCHEMES: commaSeparatedList.pipe(
+      z.array(z.string().regex(/^[a-z][a-z0-9+.-]*$/, 'lowercase url schemes, like ripptopia')),
+    ),
     SOCIAL_AUTH_MOCK: z.stringbool().default(false),
+
+    // swagger ui on /docs. default: on outside production
+    DOCS_ENABLED: z.stringbool().optional(),
+    DOCS_USERNAME: optionalString,
+    DOCS_PASSWORD: optionalString,
 
     // placeholder ids until the game sends the real list
     AVATAR_IDS: commaSeparatedList
@@ -69,8 +92,50 @@ export const envSchema = z
     path: ['FACEBOOK_APP_SECRET'],
     message: 'FACEBOOK_APP_ID and FACEBOOK_APP_SECRET must be set together',
   })
+  .refine(
+    (env) => {
+      const set = [
+        env.APPLE_TEAM_ID,
+        env.APPLE_SERVICES_ID,
+        env.APPLE_KEY_ID,
+        env.APPLE_PRIVATE_KEY,
+        env.APPLE_REDIRECT_URI,
+      ].filter(Boolean).length
+      return set === 0 || set === 5
+    },
+    {
+      path: ['APPLE_SERVICES_ID'],
+      message:
+        'APPLE_TEAM_ID, APPLE_SERVICES_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY and APPLE_REDIRECT_URI must be set together',
+    },
+  )
+  .refine(
+    (env) =>
+      [0, 3].includes(
+        [env.GOOGLE_WEB_CLIENT_ID, env.GOOGLE_WEB_CLIENT_SECRET, env.GOOGLE_REDIRECT_URI].filter(
+          Boolean,
+        ).length,
+      ),
+    {
+      path: ['GOOGLE_REDIRECT_URI'],
+      message:
+        'GOOGLE_WEB_CLIENT_ID, GOOGLE_WEB_CLIENT_SECRET and GOOGLE_REDIRECT_URI must be set together',
+    },
+  )
+  .refine((env) => Boolean(env.DOCS_USERNAME) === Boolean(env.DOCS_PASSWORD), {
+    path: ['DOCS_PASSWORD'],
+    message: 'DOCS_USERNAME and DOCS_PASSWORD must be set together',
+  })
+  // staging runs with NODE_ENV=production too, the docs there must sit behind a password
+  .refine((env) => !(env.NODE_ENV === 'production' && env.DOCS_ENABLED && !env.DOCS_PASSWORD), {
+    path: ['DOCS_PASSWORD'],
+    message: 'DOCS_ENABLED in production needs DOCS_USERNAME and DOCS_PASSWORD',
+  })
 
-export type Env = Omit<z.infer<typeof envSchema>, 'LOG_LEVEL'> & { LOG_LEVEL: LogLevel }
+export type Env = Omit<z.infer<typeof envSchema>, 'LOG_LEVEL' | 'DOCS_ENABLED'> & {
+  LOG_LEVEL: LogLevel
+  DOCS_ENABLED: boolean
+}
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
   const result = envSchema.safeParse(source)
@@ -84,6 +149,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   return {
     ...data,
     LOG_LEVEL: data.LOG_LEVEL ?? (data.NODE_ENV === 'test' ? 'silent' : 'info'),
+    DOCS_ENABLED: data.DOCS_ENABLED ?? data.NODE_ENV !== 'production',
   }
 }
 

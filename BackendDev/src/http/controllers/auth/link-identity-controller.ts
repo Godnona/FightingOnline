@@ -9,10 +9,13 @@ export async function linkIdentityController(
   request: FastifyRequest<{ Params: LinkIdentityParams; Body: LinkIdentityBody }>,
   reply: FastifyReply,
 ) {
+  const provider = request.params.provider.toUpperCase() as SocialProvider
+
   const identity = await makeLinkSocialIdentityUseCase().execute({
     userId: request.getCurrentUserId(),
-    provider: request.params.provider.toUpperCase() as SocialProvider,
+    provider,
     token: request.body.token,
+    name: provider === 'APPLE' ? request.body.fullName : undefined,
   })
   return reply.send({ identity: presentIdentity(identity) })
 }

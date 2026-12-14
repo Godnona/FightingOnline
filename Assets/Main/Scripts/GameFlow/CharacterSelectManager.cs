@@ -3,11 +3,11 @@ using UnityEngine;
 public class CharacterSelectManager : MonoBehaviour
 {
     [SerializeField] private GameFlowSceneLoader sceneLoader;
-    [SerializeField] private int defaultCharacterId = -1;
+    [SerializeField] private string defaultCharacterId = string.Empty;
 
-    private int selectedCharacterId = -1;
+    private string selectedCharacterId = string.Empty;
 
-    public int SelectedCharacterId
+    public string SelectedCharacterId
     {
         get { return selectedCharacterId; }
     }
@@ -24,7 +24,7 @@ public class CharacterSelectManager : MonoBehaviour
 
     private void Start()
     {
-        if (defaultCharacterId >= 0)
+        if (!string.IsNullOrEmpty(defaultCharacterId))
         {
             SelectCharacter(defaultCharacterId);
         }
@@ -36,15 +36,18 @@ public class CharacterSelectManager : MonoBehaviour
         }
     }
 
-    public void SelectCharacter(int characterId)
+    public void SelectCharacter(string characterId)
     {
-        if (characterId < 0)
+        if (!BackendGameIds.IsCharacterId(characterId))
         {
-            Debug.LogError("Cannot select character. Character id must be zero or greater. Received: " + characterId);
+            selectedCharacterId = string.Empty;
+            GameSession.EnsureExists().ClearSelectedCharacter();
+            Debug.LogError("Cannot select character. Unknown backend character id: " + characterId);
             return;
         }
 
         selectedCharacterId = characterId;
+        GameSession.EnsureExists().SelectCharacter(characterId);
         Debug.Log("Selected character id: " + selectedCharacterId);
     }
 
@@ -52,13 +55,21 @@ public class CharacterSelectManager : MonoBehaviour
     {
         GameSession session = GameSession.EnsureExists();
 
+        if (session.SelectedGameMode == GameMode.GridWarsOnline)
+        {
+            var online = GetComponent<Ripp.UiRoomOnline.OnlineSelectionController>();
+            if (online == null) online = gameObject.AddComponent<Ripp.UiRoomOnline.OnlineSelectionController>();
+            online.Ready();
+            return;
+        }
+
         if (!session.HasSelectedGameMode)
         {
             Debug.LogError("Cannot confirm character selection because no GameMode is selected.");
             return;
         }
 
-        if (selectedCharacterId < 0)
+        if (string.IsNullOrEmpty(selectedCharacterId))
         {
             Debug.LogError("Cannot confirm character selection because no character has been selected.");
             return;

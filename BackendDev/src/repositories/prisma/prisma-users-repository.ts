@@ -19,6 +19,21 @@ export class PrismaUsersRepository implements UsersRepository {
     return this.db.user.findUnique({ where: { displayName } })
   }
 
+  searchByDisplayName(prefix: string, { excludeId, limit }: { excludeId: string; limit: number }) {
+    // prisma neither escapes like wildcards (and _ is valid in names) nor keeps citext's
+    // case rules on startsWith, hence the escaping and the insensitive mode
+    const escaped = prefix.replace(/[\\%_]/g, '\\$&')
+    return this.db.user.findMany({
+      where: {
+        displayName: { startsWith: escaped, mode: 'insensitive' },
+        status: 'ACTIVE',
+        id: { not: excludeId },
+      },
+      orderBy: { displayName: 'asc' },
+      take: limit,
+    })
+  }
+
   create({ identity, ...user }: CreateUserData): Promise<UserWithIdentities> {
     return withUniqueConstraintTranslation(() =>
       this.db.user.create({

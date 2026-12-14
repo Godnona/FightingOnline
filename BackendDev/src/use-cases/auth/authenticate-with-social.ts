@@ -1,5 +1,6 @@
 import type { User, UserIdentity } from '@/generated/prisma/client'
 import type {
+  ProviderName,
   SocialProfile,
   SocialProvider,
   SocialTokenVerifiers,
@@ -15,12 +16,21 @@ import {
 } from '@/use-cases/_errors/auth-errors'
 
 import type { DisplayNameGenerator } from './display-name-generator'
+import { missingNameFields, nameFields } from './provider-name'
 import type { AuthSession, SessionIssuer, SessionMetadata } from './session-issuer'
 import { verifySocialToken } from './verify-social-token'
 
 export type AuthenticateWithSocialRequest = SessionMetadata & {
   provider: SocialProvider
   token: string
+  /** apple only: the name the app received on the first authorization */
+  name?: ProviderName
+}
+
+type SignInWithProfileRequest = SessionMetadata & {
+  provider: SocialProvider
+  profile: SocialProfile
+  name?: ProviderName
 }
 
 export type AuthenticateWithSocialResponse = {
@@ -41,8 +51,15 @@ export class AuthenticateWithSocialUseCase {
   ) {}
 
   async execute(request: AuthenticateWithSocialRequest): Promise<AuthenticateWithSocialResponse> {
-    const { provider } = request
-    const profile = await verifySocialToken(this.verifiers, provider, request.token)
+    const profile = await verifySocialToken(this.verifiers, request.provider, request.token)
+    return this.executeWithProfile({ ...request, profile })
+  }
+
+  /** for flows that already checked the provider themselves, like apple's web sign-in */
+  async executeWithProfile(
+    request: SignInWithProfileRequest,
+  ): Promise<AuthenticateWithSocialResponse> {
+    const { provider, profile, name } = request
 
     const existing = await this.identities.findByProvider(provider, profile.providerUserId)
     if (existing) return this.signIn(existing, request)
@@ -52,7 +69,7 @@ export class AuthenticateWithSocialUseCase {
       throw new EmailAlreadyInUseError()
     }
 
-    const user = await this.createUser(provider, profile)
+    const user = await this.createUser(provider, profile, name)
     if (!user) {
       // another request created this identity in the meantime
       const created = await this.identities.findByProvider(provider, profile.providerUserId)
@@ -66,19 +83,26 @@ export class AuthenticateWithSocialUseCase {
 
   private async signIn(
     identity: UserIdentity,
-    metadata: SessionMetadata,
+    request: SessionMetadata & { name?: ProviderName },
   ): Promise<AuthenticateWithSocialResponse> {
     const user = await this.users.findById(identity.userId)
     if (!user || user.status === 'DELETED') throw new InvalidCredentialsError()
     if (user.status === 'BANNED') throw new AccountBannedError()
 
-    await this.identities.update(identity.id, { lastUsedAt: new Date() })
+    await this.identities.update(identity.id, {
+      lastUsedAt: new Date(),
+      ...missingNameFields(identity, request.name),
+    })
 
-    const session = await this.sessions.start(user, metadata)
+    const session = await this.sessions.start(user, request)
     return { user, session, isNewUser: false }
   }
 
-  private async createUser(provider: SocialProvider, profile: SocialProfile): Promise<User | null> {
+  private async createUser(
+    provider: SocialProvider,
+    profile: SocialProfile,
+    name: ProviderName | undefined,
+  ): Promise<User | null> {
     for (let attempt = 1; ; attempt++) {
       try {
         const { identities: _identities, ...user } = await this.users.create({
@@ -88,6 +112,8 @@ export class AuthenticateWithSocialUseCase {
             providerUserId: profile.providerUserId,
             email: profile.email,
             emailVerifiedAt: profile.email ? new Date() : null,
+            isPrivateEmail: profile.isPrivateEmail ?? false,
+            ...nameFields(name),
           },
         })
         return user

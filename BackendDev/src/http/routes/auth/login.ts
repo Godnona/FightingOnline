@@ -9,6 +9,7 @@ import {
   deviceInfoSchema,
   emailSchema,
 } from '@/http/schemas/auth-schemas'
+import { errorResponses, RATE_LIMIT_ERRORS, VALIDATION_ERRORS } from '@/http/schemas/error-schemas'
 import { authRateLimit } from '@/http/utils/rate-limits'
 
 export const loginBodySchema = z.object({
@@ -27,8 +28,15 @@ export async function login(app: FastifyInstance) {
       schema: {
         tags: ['auth'],
         summary: 'Sign in with email and password',
+        description: 'Wrong email and wrong password give the same error on purpose.',
         body: loginBodySchema,
-        response: { 200: authResponseSchema },
+        response: {
+          200: authResponseSchema,
+          ...errorResponses(VALIDATION_ERRORS, RATE_LIMIT_ERRORS, {
+            401: ['INVALID_CREDENTIALS'],
+            403: ['ACCOUNT_BANNED'],
+          }),
+        },
       },
     },
     loginController,

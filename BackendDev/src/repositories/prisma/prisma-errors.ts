@@ -8,6 +8,9 @@ const uniqueIndexFields: Record<string, readonly string[]> = {
   user_identities_user_id_provider_key: ['userId', 'provider'],
   refresh_tokens_token_hash_key: ['tokenHash'],
   password_reset_tokens_token_hash_key: ['tokenHash'],
+  rooms_code_key: ['code'],
+  room_members_user_id_key: ['userId'],
+  loadout_slots_loadout_id_slot_index_key: ['loadoutId', 'slotIndex'],
 }
 
 function readPath(value: unknown, path: readonly string[]): unknown {

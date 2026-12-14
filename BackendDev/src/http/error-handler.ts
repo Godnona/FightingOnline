@@ -16,24 +16,42 @@ import {
   InvalidPasswordResetCodeError,
   InvalidProviderTokenError,
   InvalidRefreshTokenError,
+  InvalidReturnUrlError,
+  InvalidSignInCodeError,
   LastIdentityError,
   ProviderAlreadyLinkedError,
   ProviderNotConfiguredError,
   ProviderUnavailableError,
 } from '@/use-cases/_errors/auth-errors'
 import { DomainError } from '@/use-cases/_errors/domain-error'
+import { SerumNotOwnedError } from '@/use-cases/_errors/inventory-errors'
 import {
   CannotChangeOwnRoleError,
   DisplayNameChangeTooSoonError,
   InvalidAvatarError,
   PlayerNotFoundError,
 } from '@/use-cases/_errors/profile-errors'
+import {
+  AlreadyFriendsError,
+  CannotFriendYourselfError,
+  FriendLimitReachedError,
+  FriendRequestAlreadySentError,
+  FriendRequestNotFoundError,
+  NotFriendsError,
+} from '@/use-cases/_errors/social-errors'
+import {
+  SelectionIncompleteError,
+  UnknownCharacterError,
+  UnknownSerumError,
+} from '@/use-cases/_errors/selection-errors'
 
 export type ErrorResponse = {
   code: string
   message: string
-  details?: unknown
+  details: unknown
 }
+
+type ErrorResponseInput = Omit<ErrorResponse, 'details'> & { details?: unknown }
 
 type DomainErrorClass = abstract new (...args: never[]) => DomainError
 
@@ -41,9 +59,21 @@ type DomainErrorClass = abstract new (...args: never[]) => DomainError
 const domainErrorStatus: ReadonlyArray<readonly [DomainErrorClass, number]> = [
   [InvalidPasswordResetCodeError, 400],
   [InvalidAvatarError, 400],
+  [InvalidReturnUrlError, 400],
+  [InvalidSignInCodeError, 401],
   [PlayerNotFoundError, 404],
   [DisplayNameChangeTooSoonError, 409],
   [CannotChangeOwnRoleError, 409],
+  [CannotFriendYourselfError, 400],
+  [FriendRequestNotFoundError, 404],
+  [NotFriendsError, 404],
+  [AlreadyFriendsError, 409],
+  [FriendRequestAlreadySentError, 409],
+  [FriendLimitReachedError, 409],
+  [UnknownSerumError, 400],
+  [SelectionIncompleteError, 400],
+  [SerumNotOwnedError, 403],
+  [UnknownCharacterError, 404],
   [InvalidCredentialsError, 401],
   [InvalidRefreshTokenError, 401],
   [InvalidAccessTokenError, 401],
@@ -64,8 +94,11 @@ function statusForDomainError(error: DomainError): number | undefined {
   return domainErrorStatus.find(([errorClass]) => error instanceof errorClass)?.[1]
 }
 
-function send(reply: FastifyReply, status: number, body: ErrorResponse) {
-  return reply.status(status).send(body)
+function send(reply: FastifyReply, status: number, body: ErrorResponseInput) {
+  return reply.status(status).send({
+    ...body,
+    details: body.details ?? {},
+  } satisfies ErrorResponse)
 }
 
 export function errorHandler(

@@ -8,6 +8,22 @@ public class CharacterSlot : MonoBehaviour, IPointerEnterHandler, IPointerClickH
 {
     public CharacterSelectionManager.CharacterType characterType;
 
+    public string BackendCharacterId
+    {
+        get
+        {
+            switch (characterType)
+            {
+                case CharacterSelectionManager.CharacterType.RX9:
+                    return BackendGameIds.CharacterRx9;
+                case CharacterSelectionManager.CharacterType.Xandros:
+                    return BackendGameIds.CharacterXandros;
+                default:
+                    return string.Empty;
+            }
+        }
+    }
+
     public List<GameObject> previewObjects; // 🔥 Add multiple objects here
     public GameObject characterIcon;       // 🆕 Reference to the character image object
     public GameObject characterNameText;   // 🆕 Reference to the character name text object

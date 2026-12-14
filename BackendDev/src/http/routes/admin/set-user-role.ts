@@ -6,6 +6,11 @@ import { setUserRoleController } from '@/http/controllers/admin/set-user-role-co
 import { verifyAuthHook } from '@/http/middlewares/auth'
 import { requireCan } from '@/http/middlewares/casl'
 import { userResponseSchema } from '@/http/schemas/auth-schemas'
+import {
+  AUTHENTICATED_ERRORS,
+  errorResponses,
+  VALIDATION_ERRORS,
+} from '@/http/schemas/error-schemas'
 
 export const setUserRoleParamsSchema = z.object({ userId: z.uuid() })
 export const setUserRoleBodySchema = z.object({ role: z.enum(['PLAYER', 'ADMIN']) })
@@ -25,7 +30,14 @@ export async function setUserRole(app: FastifyInstance) {
         security: [{ bearerAuth: [] }],
         params: setUserRoleParamsSchema,
         body: setUserRoleBodySchema,
-        response: { 200: userResponseSchema },
+        response: {
+          200: userResponseSchema.meta({ description: 'Role changed' }),
+          ...errorResponses(AUTHENTICATED_ERRORS, VALIDATION_ERRORS, {
+            403: ['FORBIDDEN'],
+            404: ['PLAYER_NOT_FOUND'],
+            409: ['CANNOT_CHANGE_OWN_ROLE'],
+          }),
+        },
       },
     },
     setUserRoleController,

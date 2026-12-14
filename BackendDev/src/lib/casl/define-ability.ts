@@ -11,8 +11,8 @@ export type Action = 'manage' | 'create' | 'read' | 'update' | 'delete'
 
 type UserSubject = ForcedSubject<'User'> & Pick<User, 'id'>
 
-// grows with each module: Inventory, Match, Sanction...
-export type Subject = 'all' | 'Role' | 'User' | UserSubject
+// grows with each module: Match, Sanction...
+export type Subject = 'all' | 'Role' | 'User' | 'Inventory' | UserSubject
 
 export type AppAbility = MongoAbility<[Action, Subject]>
 

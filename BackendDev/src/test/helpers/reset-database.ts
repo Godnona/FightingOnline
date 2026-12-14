@@ -7,9 +7,11 @@ export async function resetDatabase(db: PrismaClient) {
     throw new Error(`Refusing to truncate "${name}": not a test database`)
   }
 
+  // the catalog is reference data written by a migration: tests read it, never wipe it
   const rows = await db.$queryRaw<{ tablename: string }[]>`
     SELECT tablename FROM pg_tables
-    WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'
+    WHERE schemaname = 'public'
+      AND tablename NOT IN ('_prisma_migrations', 'characters', 'serums')
   `
 
   if (rows.length === 0) return
