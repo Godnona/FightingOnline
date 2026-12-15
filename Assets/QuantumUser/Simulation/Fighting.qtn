@@ -1,0 +1,54 @@
+input {
+    button FightLeft;
+    button FightRight;
+    button FightJump;
+    button FightDash;
+    button FightLight;
+    button FightHeavy;
+    button FightPunch;
+    button FightDownLight;
+}
+
+enum FightMove { None, Light, Heavy, AirLight, AirHeavy, DownLight, Punch }
+
+struct DuelFighter {
+    FPVector2 Position;
+    FP VerticalSpeed;
+    Int32 Facing;
+    Int32 Health;
+    Int32 Ripp;
+    Int32 Score;
+    FightMove Move;
+    Int32 MoveStarted;
+    array<Int32>[7] ReadyAt;
+    Int32 DashEnds;
+    Int32 DashReady;
+    Int32 LastLeftTap;
+    Int32 LastRightTap;
+    Int32 StunEnds;
+    Int32 RespawnAt;
+    Int32 KnockbackEnds;
+    FP KnockbackSpeed;
+    QBoolean HitRegistered;
+    FightMove BufferedMove;
+    Int32 BufferEnds;
+}
+
+global {
+    array<DuelFighter>[2] DuelFighters;
+    Int32 DuelEnds;
+    Int32 DuelWinner;
+    QBoolean DuelStarted;
+    QBoolean DuelFinished;
+}
+
+synced event DuelHit {
+    Int32 Attacker;
+    Int32 Target;
+}
+
+synced event DuelAttackStarted {
+    Int32 Slot;
+    FightMove Move;
+}
+

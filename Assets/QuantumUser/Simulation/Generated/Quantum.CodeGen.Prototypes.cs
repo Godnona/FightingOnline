@@ -129,18 +129,85 @@ namespace Quantum.Prototypes {
     }
   }
   [System.SerializableAttribute()]
+  [Quantum.Prototypes.Prototype(typeof(Quantum.DuelFighter))]
+  public unsafe partial class DuelFighterPrototype : StructPrototype {
+    public FPVector2 Position;
+    public FP VerticalSpeed;
+    public Int32 Facing;
+    public Int32 Health;
+    public Int32 Ripp;
+    public Int32 Score;
+    public Quantum.QEnum32<FightMove> Move;
+    public Int32 MoveStarted;
+    [ArrayLengthAttribute(7)]
+    public Int32[] ReadyAt = new Int32[7];
+    public Int32 DashEnds;
+    public Int32 DashReady;
+    public Int32 LastLeftTap;
+    public Int32 LastRightTap;
+    public Int32 StunEnds;
+    public Int32 RespawnAt;
+    public Int32 KnockbackEnds;
+    public FP KnockbackSpeed;
+    public QBoolean HitRegistered;
+    public Quantum.QEnum32<FightMove> BufferedMove;
+    public Int32 BufferEnds;
+    partial void MaterializeUser(Frame frame, ref Quantum.DuelFighter result, in PrototypeMaterializationContext context);
+    public void Materialize(Frame frame, ref Quantum.DuelFighter result, in PrototypeMaterializationContext context = default) {
+        result.Position = this.Position;
+        result.VerticalSpeed = this.VerticalSpeed;
+        result.Facing = this.Facing;
+        result.Health = this.Health;
+        result.Ripp = this.Ripp;
+        result.Score = this.Score;
+        result.Move = this.Move;
+        result.MoveStarted = this.MoveStarted;
+        for (int i = 0, count = PrototypeValidator.CheckLength(ReadyAt, 7, in context); i < count; ++i) {
+          result.ReadyAt[i] = this.ReadyAt[i];
+        }
+        result.DashEnds = this.DashEnds;
+        result.DashReady = this.DashReady;
+        result.LastLeftTap = this.LastLeftTap;
+        result.LastRightTap = this.LastRightTap;
+        result.StunEnds = this.StunEnds;
+        result.RespawnAt = this.RespawnAt;
+        result.KnockbackEnds = this.KnockbackEnds;
+        result.KnockbackSpeed = this.KnockbackSpeed;
+        result.HitRegistered = this.HitRegistered;
+        result.BufferedMove = this.BufferedMove;
+        result.BufferEnds = this.BufferEnds;
+        MaterializeUser(frame, ref result, in context);
+    }
+  }
+  [System.SerializableAttribute()]
   [Quantum.Prototypes.Prototype(typeof(Quantum.Input))]
   public unsafe partial class InputPrototype : StructPrototype {
     public Button Left;
     public Button Right;
     public Button Up;
     public Button Fire;
+    public Button FightLeft;
+    public Button FightRight;
+    public Button FightJump;
+    public Button FightDash;
+    public Button FightLight;
+    public Button FightHeavy;
+    public Button FightPunch;
+    public Button FightDownLight;
     partial void MaterializeUser(Frame frame, ref Quantum.Input result, in PrototypeMaterializationContext context);
     public void Materialize(Frame frame, ref Quantum.Input result, in PrototypeMaterializationContext context = default) {
         result.Left = this.Left;
         result.Right = this.Right;
         result.Up = this.Up;
         result.Fire = this.Fire;
+        result.FightLeft = this.FightLeft;
+        result.FightRight = this.FightRight;
+        result.FightJump = this.FightJump;
+        result.FightDash = this.FightDash;
+        result.FightLight = this.FightLight;
+        result.FightHeavy = this.FightHeavy;
+        result.FightPunch = this.FightPunch;
+        result.FightDownLight = this.FightDownLight;
         MaterializeUser(frame, ref result, in context);
     }
   }

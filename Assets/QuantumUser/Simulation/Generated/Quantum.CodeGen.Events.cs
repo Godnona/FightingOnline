@@ -52,7 +52,7 @@ namespace Quantum {
   public unsafe partial class Frame {
     public unsafe partial struct FrameEvents {
       static partial void GetEventTypeCountCodeGen(ref Int32 eventCount) {
-        eventCount = 1;
+        eventCount = 3;
       }
       static partial void GetParentEventIDCodeGen(Int32 eventID, ref Int32 parentEventID) {
         switch (eventID) {
@@ -61,8 +61,80 @@ namespace Quantum {
       }
       static partial void GetEventTypeCodeGen(Int32 eventID, ref System.Type result) {
         switch (eventID) {
+          case EventDuelHit.ID: result = typeof(EventDuelHit); return;
+          case EventDuelAttackStarted.ID: result = typeof(EventDuelAttackStarted); return;
           default: break;
         }
+      }
+      public EventDuelHit DuelHit(Int32 Attacker, Int32 Target) {
+        if (_f.IsPredicted) return null;
+        var ev = _f.Context.AcquireEvent<EventDuelHit>(EventDuelHit.ID);
+        ev.Attacker = Attacker;
+        ev.Target = Target;
+        _f.AddEvent(ev);
+        return ev;
+      }
+      public EventDuelAttackStarted DuelAttackStarted(Int32 Slot, FightMove Move) {
+        if (_f.IsPredicted) return null;
+        var ev = _f.Context.AcquireEvent<EventDuelAttackStarted>(EventDuelAttackStarted.ID);
+        ev.Slot = Slot;
+        ev.Move = Move;
+        _f.AddEvent(ev);
+        return ev;
+      }
+    }
+  }
+  public unsafe partial class EventDuelHit : EventBase {
+    public new const Int32 ID = 1;
+    public Int32 Attacker;
+    public Int32 Target;
+    protected EventDuelHit(Int32 id, EventFlags flags) : 
+        base(id, flags) {
+    }
+    public EventDuelHit() : 
+        base(1, EventFlags.Server|EventFlags.Client|EventFlags.Synced) {
+    }
+    public new QuantumGame Game {
+      get {
+        return (QuantumGame)base.Game;
+      }
+      set {
+        base.Game = value;
+      }
+    }
+    public override Int32 GetHashCode() {
+      unchecked {
+        var hash = 41;
+        hash = hash * 31 + Attacker.GetHashCode();
+        hash = hash * 31 + Target.GetHashCode();
+        return hash;
+      }
+    }
+  }
+  public unsafe partial class EventDuelAttackStarted : EventBase {
+    public new const Int32 ID = 2;
+    public Int32 Slot;
+    public FightMove Move;
+    protected EventDuelAttackStarted(Int32 id, EventFlags flags) : 
+        base(id, flags) {
+    }
+    public EventDuelAttackStarted() : 
+        base(2, EventFlags.Server|EventFlags.Client|EventFlags.Synced) {
+    }
+    public new QuantumGame Game {
+      get {
+        return (QuantumGame)base.Game;
+      }
+      set {
+        base.Game = value;
+      }
+    }
+    public override Int32 GetHashCode() {
+      unchecked {
+        var hash = 43;
+        hash = hash * 31 + Slot.GetHashCode();
+        hash = hash * 31 + Move.GetHashCode();
+        return hash;
       }
     }
   }

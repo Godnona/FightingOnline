@@ -165,10 +165,389 @@ MonoBehaviour:
     SystemsConfig:
       Id:
         Value: 2744369898118512446
+    GameConfig:
+      Id:
+        Value: 0
+    DefaultPlayerAvatar:
+      Id:
+        Value: 0
+    EnableDuel: 1
+    Duel:
+      TickRate: 60
+      DurationTicks: 3600
+      Countdown: 1
+      FirstWinsOnTie: 1
+      MaxHealth: 100
+      MaxRipp: 100
+      MoveSpeed:
+        RawValue: 928426
+      JumpSpeed:
+        RawValue: 2894506
+      RiseGravity:
+        RawValue: 5893317
+      FallGravity:
+        RawValue: 3964593
+      DashSpeed:
+        RawValue: 2730666
+      DashJumpSpeed:
+        RawValue: 43690
+      DashTicks: 11
+      DashCooldownTicks: 21
+      DoubleTapTicks: 12
+      BufferTicks: 9
+      RespawnTicks: 180
+      HalfWidth:
+        RawValue: 786432
+      SpawnDistance:
+        RawValue: 262144
+      Hurtbox:
+        Center:
+          X:
+            RawValue: 15570
+          Y:
+            RawValue: -78858
+        Radius:
+          RawValue: 56632
+        HalfSegment:
+          RawValue: 120105
+      Attacks:
+      - DurationTicks: 0
+        FirstActiveTick: 0
+        Samples: []
+        CooldownTicks: 0
+        Cost: 0
+        Damage: 0
+        Score: 0
+        Reward: 0
+        RippDamage: 0
+        StunTicks: 0
+        KnockbackTicks: 0
+        PushSpeed:
+          RawValue: 0
+      - DurationTicks: 22
+        FirstActiveTick: 13
+        Samples:
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        CooldownTicks: 0
+        Cost: 1
+        Damage: 5
+        Score: 2
+        Reward: 5
+        RippDamage: 0
+        StunTicks: 12
+        KnockbackTicks: 30
+        PushSpeed:
+          RawValue: 131072
+      - DurationTicks: 26
+        FirstActiveTick: 18
+        Samples:
+        - Center:
+            X:
+              RawValue: 242306
+            Y:
+              RawValue: -103482
+          Radius:
+            RawValue: 134750
+          HalfSegment:
+            RawValue: 25231
+        - Center:
+            X:
+              RawValue: 242306
+            Y:
+              RawValue: -103482
+          Radius:
+            RawValue: 134750
+          HalfSegment:
+            RawValue: 25231
+        - Center:
+            X:
+              RawValue: 242306
+            Y:
+              RawValue: -103482
+          Radius:
+            RawValue: 134750
+          HalfSegment:
+            RawValue: 25231
+        - Center:
+            X:
+              RawValue: 242306
+            Y:
+              RawValue: -103482
+          Radius:
+            RawValue: 134750
+          HalfSegment:
+            RawValue: 25231
+        CooldownTicks: 0
+        Cost: 2
+        Damage: 8
+        Score: 3
+        Reward: 5
+        RippDamage: 0
+        StunTicks: 18
+        KnockbackTicks: 48
+        PushSpeed:
+          RawValue: 327680
+      - DurationTicks: 30
+        FirstActiveTick: 18
+        Samples:
+        - Center:
+            X:
+              RawValue: 57275
+            Y:
+              RawValue: -53510
+          Radius:
+            RawValue: 239349
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 57275
+            Y:
+              RawValue: -53510
+          Radius:
+            RawValue: 239349
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 57275
+            Y:
+              RawValue: -53510
+          Radius:
+            RawValue: 239349
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 57275
+            Y:
+              RawValue: -53510
+          Radius:
+            RawValue: 239349
+          HalfSegment:
+            RawValue: 0
+        CooldownTicks: 0
+        Cost: 1
+        Damage: 5
+        Score: 2
+        Reward: 5
+        RippDamage: 0
+        StunTicks: 12
+        KnockbackTicks: 30
+        PushSpeed:
+          RawValue: 131072
+      - DurationTicks: 35
+        FirstActiveTick: 22
+        Samples:
+        - Center:
+            X:
+              RawValue: 231460
+            Y:
+              RawValue: -70051
+          Radius:
+            RawValue: 131226
+          HalfSegment:
+            RawValue: 97720
+        - Center:
+            X:
+              RawValue: 231460
+            Y:
+              RawValue: -70051
+          Radius:
+            RawValue: 131226
+          HalfSegment:
+            RawValue: 97720
+        - Center:
+            X:
+              RawValue: 231460
+            Y:
+              RawValue: -70051
+          Radius:
+            RawValue: 131226
+          HalfSegment:
+            RawValue: 97720
+        - Center:
+            X:
+              RawValue: 231460
+            Y:
+              RawValue: -70051
+          Radius:
+            RawValue: 131226
+          HalfSegment:
+            RawValue: 97720
+        CooldownTicks: 0
+        Cost: 2
+        Damage: 8
+        Score: 3
+        Reward: 5
+        RippDamage: 0
+        StunTicks: 18
+        KnockbackTicks: 48
+        PushSpeed:
+          RawValue: 327680
+      - DurationTicks: 22
+        FirstActiveTick: 13
+        Samples:
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 219267
+            Y:
+              RawValue: -89128
+          Radius:
+            RawValue: 134445
+          HalfSegment:
+            RawValue: 0
+        CooldownTicks: 0
+        Cost: 1
+        Damage: 5
+        Score: 2
+        Reward: 5
+        RippDamage: 0
+        StunTicks: 12
+        KnockbackTicks: 30
+        PushSpeed:
+          RawValue: 131072
+      - DurationTicks: 39
+        FirstActiveTick: 18
+        Samples:
+        - Center:
+            X:
+              RawValue: 161636
+            Y:
+              RawValue: -80906
+          Radius:
+            RawValue: 204470
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 161636
+            Y:
+              RawValue: -80906
+          Radius:
+            RawValue: 204470
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 161636
+            Y:
+              RawValue: -80906
+          Radius:
+            RawValue: 204470
+          HalfSegment:
+            RawValue: 0
+        - Center:
+            X:
+              RawValue: 161636
+            Y:
+              RawValue: -80906
+          Radius:
+            RawValue: 204470
+          HalfSegment:
+            RawValue: 0
+        CooldownTicks: 18
+        Cost: 2
+        Damage: 8
+        Score: 3
+        Reward: 5
+        RippDamage: 0
+        StunTicks: 18
+        KnockbackTicks: 48
+        PushSpeed:
+          RawValue: 327680
   UseRandomSeed: 0
   SessionConfig: {fileID: 0}
-  LocalPlayers: []
-  MaxPlayerCount: 0
+  LocalPlayers:
+  - PlayerAvatar:
+      Id:
+        Value: 0
+    PlayerNickname: 
+  - PlayerAvatar:
+      Id:
+        Value: 0
+    PlayerNickname: 
+  MaxPlayerCount: 2
   SimulationSpeedMultiplier: 1
   DisplaySaveAndReloadButton: 0
   PreloadAddressables: 0
@@ -360,8 +739,8 @@ Camera:
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
-  orthographic: 0
-  orthographic size: 5
+  orthographic: 1
+  orthographic size: 10
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -386,7 +765,7 @@ Transform:
   m_GameObject: {fileID: 618565398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalPosition: {x: 0, y: 7, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -595,26 +974,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1986776862}
-  - component: {fileID: 1986776861}
+  - component: {fileID: 1986776863}
   m_Layer: 0
-  m_Name: QuantumDebugInput
+  m_Name: Duel presentation
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1986776861
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1986776860}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d80a0dde3922e0f47b2e12ce66a4cfdd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Quantum.Unity::Quantum.QuantumDebugInput
 --- !u!4 &1986776862
 Transform:
   m_ObjectHideFlags: 0
@@ -630,6 +997,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1986776863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986776860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55ec314ae18bcd34bb2b63dac8d72a2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuantumDuelView
+  Idle: {fileID: 7400000, guid: 1c800d5b4e192e14980e2ec19c24ded1, type: 2}
+  Run: {fileID: 7400000, guid: 009280cebdcfdcd4d8386916add31b5b, type: 2}
+  Jump: {fileID: 7400000, guid: 32c1907b4b8d2414193c4495ff0f8ba0, type: 2}
+  Fall: {fileID: 7400000, guid: 1ad40a2b39333b54d88f2d5525434441, type: 2}
+  Hit: {fileID: 7400000, guid: a36230da7a87a75459388ab6341ebe84, type: 2}
+  Moves:
+  - {fileID: 0}
+  - {fileID: 7400000, guid: 5c43a37b90122eb489c612ccb44e8b7a, type: 2}
+  - {fileID: 7400000, guid: b8cf15d326d0b824b9ba650e51c6ecb3, type: 2}
+  - {fileID: 7400000, guid: e3fd6dd09574a9d4ba6ab329a2075121, type: 2}
+  - {fileID: 7400000, guid: b23fde4f7c803fe42a196c9fc3b77a22, type: 2}
+  - {fileID: 7400000, guid: 696055b162fe90946b46d7995136ffb8, type: 2}
+  - {fileID: 7400000, guid: 0deb17153a31f0244bb92fcecaf3cb59, type: 2}
+  AttackSounds:
+  - {fileID: 0}
+  - {fileID: 8300000, guid: 93708e069ad17794f8e6d105b579b072, type: 3}
+  - {fileID: 8300000, guid: fb1bc5b1c0415014c91898b19e038239, type: 3}
+  - {fileID: 8300000, guid: 93708e069ad17794f8e6d105b579b072, type: 3}
+  - {fileID: 8300000, guid: fb1bc5b1c0415014c91898b19e038239, type: 3}
+  - {fileID: 8300000, guid: dce393d13fd5ecb41b26469d8dc15e54, type: 3}
+  - {fileID: 0}
+  AttackVolumes:
+  - 0
+  - 0.55
+  - 0.55
+  - 0.55
+  - 0.55
+  - 0.55
+  - 0
+  HitSound: {fileID: 0}
+  HitVolume: 1
+  HitEffect: {fileID: 3074108377915249149, guid: 1b9406e76224f944abc5eda3a68068dd, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

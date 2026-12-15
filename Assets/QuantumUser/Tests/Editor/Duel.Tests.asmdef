@@ -1,0 +1,9 @@
+{
+    "name": "Duel.Tests",
+    "references": ["Quantum.Simulation", "Quantum.Unity"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "allowUnsafeCode": true,
+    "overrideReferences": true,
+    "precompiledReferences": ["Quantum.Deterministic.dll", "Quantum.Engine.dll", "Quantum.Log.dll", "nunit.framework.dll"]
+}

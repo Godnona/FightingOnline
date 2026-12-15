@@ -49,12 +49,29 @@ namespace Quantum {
   using RuntimeInitializeOnLoadMethodAttribute = UnityEngine.RuntimeInitializeOnLoadMethodAttribute;
   #endif //;
   
+  public enum FightMove : int {
+    None,
+    Light,
+    Heavy,
+    AirLight,
+    AirHeavy,
+    DownLight,
+    Punch,
+  }
   [System.FlagsAttribute()]
   public enum InputButtons : int {
     Left = 1 << 0,
     Right = 1 << 1,
     Up = 1 << 2,
     Fire = 1 << 3,
+    FightLeft = 1 << 4,
+    FightRight = 1 << 5,
+    FightJump = 1 << 6,
+    FightDash = 1 << 7,
+    FightLight = 1 << 8,
+    FightHeavy = 1 << 9,
+    FightPunch = 1 << 10,
+    FightDownLight = 1 << 11,
   }
   public static unsafe partial class FlagsExtensions {
     public static Boolean IsFlagSet(this InputButtons self, InputButtons flag) {
@@ -514,17 +531,127 @@ namespace Quantum {
     }
   }
   [StructLayout(LayoutKind.Explicit)]
-  public unsafe partial struct Input {
-    public const Int32 SIZE = 48;
-    public const Int32 ALIGNMENT = 4;
-    [FieldOffset(12)]
-    public Button Left;
+  public unsafe partial struct DuelFighter {
+    public const Int32 SIZE = 128;
+    public const Int32 ALIGNMENT = 8;
+    [FieldOffset(112)]
+    public FPVector2 Position;
+    [FieldOffset(104)]
+    public FP VerticalSpeed;
+    [FieldOffset(20)]
+    public Int32 Facing;
     [FieldOffset(24)]
-    public Button Right;
+    public Int32 Health;
+    [FieldOffset(76)]
+    public Int32 Ripp;
+    [FieldOffset(80)]
+    public Int32 Score;
+    [FieldOffset(4)]
+    public FightMove Move;
+    [FieldOffset(40)]
+    public Int32 MoveStarted;
+    [FieldOffset(44)]
+    public fixed Int32 ReadyAt[7];
+    [FieldOffset(12)]
+    public Int32 DashEnds;
+    [FieldOffset(16)]
+    public Int32 DashReady;
+    [FieldOffset(32)]
+    public Int32 LastLeftTap;
     [FieldOffset(36)]
-    public Button Up;
+    public Int32 LastRightTap;
+    [FieldOffset(84)]
+    public Int32 StunEnds;
+    [FieldOffset(72)]
+    public Int32 RespawnAt;
+    [FieldOffset(28)]
+    public Int32 KnockbackEnds;
+    [FieldOffset(96)]
+    public FP KnockbackSpeed;
+    [FieldOffset(88)]
+    public QBoolean HitRegistered;
     [FieldOffset(0)]
+    public FightMove BufferedMove;
+    [FieldOffset(8)]
+    public Int32 BufferEnds;
+    public override readonly Int32 GetHashCode() {
+      unchecked { 
+        var hash = 4969;
+        hash = hash * 31 + Position.GetHashCode();
+        hash = hash * 31 + VerticalSpeed.GetHashCode();
+        hash = hash * 31 + Facing.GetHashCode();
+        hash = hash * 31 + Health.GetHashCode();
+        hash = hash * 31 + Ripp.GetHashCode();
+        hash = hash * 31 + Score.GetHashCode();
+        hash = hash * 31 + (Int32)Move;
+        hash = hash * 31 + MoveStarted.GetHashCode();
+        fixed (Int32* p = ReadyAt) hash = hash * 31 + HashCodeUtils.GetArrayHashCode(p, 7);
+        hash = hash * 31 + DashEnds.GetHashCode();
+        hash = hash * 31 + DashReady.GetHashCode();
+        hash = hash * 31 + LastLeftTap.GetHashCode();
+        hash = hash * 31 + LastRightTap.GetHashCode();
+        hash = hash * 31 + StunEnds.GetHashCode();
+        hash = hash * 31 + RespawnAt.GetHashCode();
+        hash = hash * 31 + KnockbackEnds.GetHashCode();
+        hash = hash * 31 + KnockbackSpeed.GetHashCode();
+        hash = hash * 31 + HitRegistered.GetHashCode();
+        hash = hash * 31 + (Int32)BufferedMove;
+        hash = hash * 31 + BufferEnds.GetHashCode();
+        return hash;
+      }
+    }
+    public static void Serialize(void* ptr, FrameSerializer serializer) {
+        var p = (DuelFighter*)ptr;
+        serializer.Stream.Serialize((Int32*)&p->BufferedMove);
+        serializer.Stream.Serialize((Int32*)&p->Move);
+        serializer.Stream.Serialize(&p->BufferEnds);
+        serializer.Stream.Serialize(&p->DashEnds);
+        serializer.Stream.Serialize(&p->DashReady);
+        serializer.Stream.Serialize(&p->Facing);
+        serializer.Stream.Serialize(&p->Health);
+        serializer.Stream.Serialize(&p->KnockbackEnds);
+        serializer.Stream.Serialize(&p->LastLeftTap);
+        serializer.Stream.Serialize(&p->LastRightTap);
+        serializer.Stream.Serialize(&p->MoveStarted);
+        serializer.Stream.SerializeBuffer(&p->ReadyAt[0], 7);
+        serializer.Stream.Serialize(&p->RespawnAt);
+        serializer.Stream.Serialize(&p->Ripp);
+        serializer.Stream.Serialize(&p->Score);
+        serializer.Stream.Serialize(&p->StunEnds);
+        QBoolean.Serialize(&p->HitRegistered, serializer);
+        FP.Serialize(&p->KnockbackSpeed, serializer);
+        FP.Serialize(&p->VerticalSpeed, serializer);
+        FPVector2.Serialize(&p->Position, serializer);
+    }
+  }
+  [StructLayout(LayoutKind.Explicit)]
+  public unsafe partial struct Input {
+    public const Int32 SIZE = 144;
+    public const Int32 ALIGNMENT = 4;
+    [FieldOffset(108)]
+    public Button Left;
+    [FieldOffset(120)]
+    public Button Right;
+    [FieldOffset(132)]
+    public Button Up;
+    [FieldOffset(96)]
     public Button Fire;
+    [FieldOffset(48)]
+    public Button FightLeft;
+    [FieldOffset(84)]
+    public Button FightRight;
+    [FieldOffset(36)]
+    public Button FightJump;
+    [FieldOffset(0)]
+    public Button FightDash;
+    [FieldOffset(60)]
+    public Button FightLight;
+    [FieldOffset(24)]
+    public Button FightHeavy;
+    [FieldOffset(72)]
+    public Button FightPunch;
+    [FieldOffset(12)]
+    public Button FightDownLight;
     public override readonly Int32 GetHashCode() {
       unchecked { 
         var hash = 19249;
@@ -532,6 +659,14 @@ namespace Quantum {
         hash = hash * 31 + Right.GetHashCode();
         hash = hash * 31 + Up.GetHashCode();
         hash = hash * 31 + Fire.GetHashCode();
+        hash = hash * 31 + FightLeft.GetHashCode();
+        hash = hash * 31 + FightRight.GetHashCode();
+        hash = hash * 31 + FightJump.GetHashCode();
+        hash = hash * 31 + FightDash.GetHashCode();
+        hash = hash * 31 + FightLight.GetHashCode();
+        hash = hash * 31 + FightHeavy.GetHashCode();
+        hash = hash * 31 + FightPunch.GetHashCode();
+        hash = hash * 31 + FightDownLight.GetHashCode();
         return hash;
       }
     }
@@ -544,6 +679,14 @@ namespace Quantum {
         case InputButtons.Right: return Right.IsDown;
         case InputButtons.Up: return Up.IsDown;
         case InputButtons.Fire: return Fire.IsDown;
+        case InputButtons.FightLeft: return FightLeft.IsDown;
+        case InputButtons.FightRight: return FightRight.IsDown;
+        case InputButtons.FightJump: return FightJump.IsDown;
+        case InputButtons.FightDash: return FightDash.IsDown;
+        case InputButtons.FightLight: return FightLight.IsDown;
+        case InputButtons.FightHeavy: return FightHeavy.IsDown;
+        case InputButtons.FightPunch: return FightPunch.IsDown;
+        case InputButtons.FightDownLight: return FightDownLight.IsDown;
         default: return false;
       }
     }
@@ -553,11 +696,27 @@ namespace Quantum {
         case InputButtons.Right: return Right.WasPressed;
         case InputButtons.Up: return Up.WasPressed;
         case InputButtons.Fire: return Fire.WasPressed;
+        case InputButtons.FightLeft: return FightLeft.WasPressed;
+        case InputButtons.FightRight: return FightRight.WasPressed;
+        case InputButtons.FightJump: return FightJump.WasPressed;
+        case InputButtons.FightDash: return FightDash.WasPressed;
+        case InputButtons.FightLight: return FightLight.WasPressed;
+        case InputButtons.FightHeavy: return FightHeavy.WasPressed;
+        case InputButtons.FightPunch: return FightPunch.WasPressed;
+        case InputButtons.FightDownLight: return FightDownLight.WasPressed;
         default: return false;
       }
     }
     static partial void SerializeCodeGen(void* ptr, FrameSerializer serializer) {
         var p = (Input*)ptr;
+        Button.Serialize(&p->FightDash, serializer);
+        Button.Serialize(&p->FightDownLight, serializer);
+        Button.Serialize(&p->FightHeavy, serializer);
+        Button.Serialize(&p->FightJump, serializer);
+        Button.Serialize(&p->FightLeft, serializer);
+        Button.Serialize(&p->FightLight, serializer);
+        Button.Serialize(&p->FightPunch, serializer);
+        Button.Serialize(&p->FightRight, serializer);
         Button.Serialize(&p->Fire, serializer);
         Button.Serialize(&p->Left, serializer);
         Button.Serialize(&p->Right, serializer);
@@ -566,10 +725,8 @@ namespace Quantum {
   }
   [StructLayout(LayoutKind.Explicit)]
   public unsafe partial struct _globals_ {
-    public const Int32 SIZE = 928;
+    public const Int32 SIZE = 1776;
     public const Int32 ALIGNMENT = 8;
-    [FieldOffset(924)]
-    private fixed Byte _alignment_padding_[4];
     [FieldOffset(0)]
     public AssetRef<Map> Map;
     [FieldOffset(8)]
@@ -592,14 +749,30 @@ namespace Quantum {
     public Int32 PlayerConnectedCount;
     [FieldOffset(620)]
     [FramePrinter.FixedArrayAttribute(typeof(Input), 6)]
-    private fixed Byte _input_[288];
-    [FieldOffset(912)]
+    private fixed Byte _input_[864];
+    [FieldOffset(1488)]
     public BitSet6 PlayerLastConnectionState;
-    [FieldOffset(920)]
+    [FieldOffset(1496)]
     public Int32 AsteroidsWaveCount;
+    [FieldOffset(1520)]
+    [FramePrinter.FixedArrayAttribute(typeof(DuelFighter), 2)]
+    private fixed Byte _DuelFighters_[256];
+    [FieldOffset(1500)]
+    public Int32 DuelEnds;
+    [FieldOffset(1504)]
+    public Int32 DuelWinner;
+    [FieldOffset(1512)]
+    public QBoolean DuelStarted;
+    [FieldOffset(1508)]
+    public QBoolean DuelFinished;
     public readonly FixedArray<Input> input {
       get {
-        fixed (byte* p = _input_) { return new FixedArray<Input>(p, 48, 6); }
+        fixed (byte* p = _input_) { return new FixedArray<Input>(p, 144, 6); }
+      }
+    }
+    public readonly FixedArray<DuelFighter> DuelFighters {
+      get {
+        fixed (byte* p = _DuelFighters_) { return new FixedArray<DuelFighter>(p, 128, 2); }
       }
     }
     public override readonly Int32 GetHashCode() {
@@ -618,6 +791,11 @@ namespace Quantum {
         hash = hash * 31 + HashCodeUtils.GetArrayHashCode(input);
         hash = hash * 31 + PlayerLastConnectionState.GetHashCode();
         hash = hash * 31 + AsteroidsWaveCount.GetHashCode();
+        hash = hash * 31 + HashCodeUtils.GetArrayHashCode(DuelFighters);
+        hash = hash * 31 + DuelEnds.GetHashCode();
+        hash = hash * 31 + DuelWinner.GetHashCode();
+        hash = hash * 31 + DuelStarted.GetHashCode();
+        hash = hash * 31 + DuelFinished.GetHashCode();
         return hash;
       }
     }
@@ -636,6 +814,11 @@ namespace Quantum {
         FixedArray.Serialize(p->input, serializer, Statics.SerializeInput);
         Quantum.BitSet6.Serialize(&p->PlayerLastConnectionState, serializer);
         serializer.Stream.Serialize(&p->AsteroidsWaveCount);
+        serializer.Stream.Serialize(&p->DuelEnds);
+        serializer.Stream.Serialize(&p->DuelWinner);
+        QBoolean.Serialize(&p->DuelFinished, serializer);
+        QBoolean.Serialize(&p->DuelStarted, serializer);
+        FixedArray.Serialize(p->DuelFighters, serializer, Statics.SerializeDuelFighter);
     }
   }
   [StructLayout(LayoutKind.Explicit)]
@@ -832,6 +1015,14 @@ namespace Quantum {
       i->Right = i->Right.Update(this.Number, input.Right);
       i->Up = i->Up.Update(this.Number, input.Up);
       i->Fire = i->Fire.Update(this.Number, input.Fire);
+      i->FightLeft = i->FightLeft.Update(this.Number, input.FightLeft);
+      i->FightRight = i->FightRight.Update(this.Number, input.FightRight);
+      i->FightJump = i->FightJump.Update(this.Number, input.FightJump);
+      i->FightDash = i->FightDash.Update(this.Number, input.FightDash);
+      i->FightLight = i->FightLight.Update(this.Number, input.FightLight);
+      i->FightHeavy = i->FightHeavy.Update(this.Number, input.FightHeavy);
+      i->FightPunch = i->FightPunch.Update(this.Number, input.FightPunch);
+      i->FightDownLight = i->FightDownLight.Update(this.Number, input.FightDownLight);
     }
     public Input* GetPlayerInput(PlayerRef player) {
       if ((int)player >= (int)_globals->input.Length) { throw new System.ArgumentOutOfRangeException("player"); }
@@ -884,8 +1075,10 @@ namespace Quantum {
     }
   }
   public unsafe partial class Statics {
+    public static FrameSerializer.Delegate SerializeDuelFighter;
     public static FrameSerializer.Delegate SerializeInput;
     static partial void InitStaticDelegatesGen() {
+      SerializeDuelFighter = Quantum.DuelFighter.Serialize;
       SerializeInput = Quantum.Input.Serialize;
     }
     static partial void RegisterSimulationTypesGen(TypeRegistry typeRegistry) {
@@ -912,6 +1105,7 @@ namespace Quantum {
       typeRegistry.Register(typeof(ComponentTypeRef), ComponentTypeRef.SIZE);
       typeRegistry.Register(typeof(DistanceJoint), DistanceJoint.SIZE);
       typeRegistry.Register(typeof(DistanceJoint3D), DistanceJoint3D.SIZE);
+      typeRegistry.Register(typeof(Quantum.DuelFighter), Quantum.DuelFighter.SIZE);
       typeRegistry.Register(typeof(EntityPrototypeRef), EntityPrototypeRef.SIZE);
       typeRegistry.Register(typeof(EntityRef), EntityRef.SIZE);
       typeRegistry.Register(typeof(FP), FP.SIZE);
@@ -923,6 +1117,7 @@ namespace Quantum {
       typeRegistry.Register(typeof(FPQuaternion), FPQuaternion.SIZE);
       typeRegistry.Register(typeof(FPVector2), FPVector2.SIZE);
       typeRegistry.Register(typeof(FPVector3), FPVector3.SIZE);
+      typeRegistry.Register(typeof(Quantum.FightMove), 4);
       typeRegistry.Register(typeof(FrameMetaData), FrameMetaData.SIZE);
       typeRegistry.Register(typeof(FrameTimer), FrameTimer.SIZE);
       typeRegistry.Register(typeof(HingeJoint), HingeJoint.SIZE);
@@ -991,6 +1186,7 @@ namespace Quantum {
     public static void EnsureNotStrippedGen() {
       FramePrinter.EnsureNotStripped();
       FramePrinter.EnsurePrimitiveNotStripped<CallbackFlags>();
+      FramePrinter.EnsurePrimitiveNotStripped<Quantum.FightMove>();
       FramePrinter.EnsurePrimitiveNotStripped<Quantum.InputButtons>();
       FramePrinter.EnsurePrimitiveNotStripped<QueryOptions>();
     }
